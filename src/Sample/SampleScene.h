@@ -2,6 +2,7 @@
 
 #include "Scene.h"
 #include "../pf-grid/Grid.h"
+#include "../pf-grid/Agent.h"
 #include <Vector>
 #include <Agent.h>
 
@@ -15,6 +16,8 @@ class SampleScene : public Scene
 
     Grid m_grid{ 180 };
     DummyEntity* m_player;
+    Agent* m_agent = new Agent();
+
     std::deque<Vector2f> m_positions;
 
     float m_cellHeight;

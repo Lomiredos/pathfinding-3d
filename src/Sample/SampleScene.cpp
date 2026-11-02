@@ -89,24 +89,27 @@ void SampleScene::OnUpdate()
                     return std::fabs(_a->data->height - _b->data->height) * 10000 + (_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f;
                 };
 
-            Node<Cell>* end = pf::GetPathV2(&m_grid.map[playerPos], &m_grid.map[index], heightComp);
-            
-            if (end->from != nullptr) {
+            m_agent->StorePath(&m_grid.map[playerPos], &m_grid.map[index], heightComp, m_grid.size);
 
-                m_positions.clear();
-                while (end->from != nullptr) {
-                    Vector2f pos;
-                    pos.x = end->data->col * m_cellWidth + m_cellWidth / 2;
-                    pos.y = end->data->row * m_cellHeight + m_cellHeight / 2;
-                    m_positions.push_front(pos);
-                    end = end->from;
-                }
-                
-            }
+            //Node<Cell>* end = pf::GetPathV2(&m_grid.map[playerPos], &m_grid.map[index], heightComp);
+            //
+            //if (end->from != nullptr) {
+
+            //    m_positions.clear();
+            //    while (end->from != nullptr) {
+            //        Vector2f pos;
+            //        pos.x = end->data->col * m_cellWidth + m_cellWidth / 2;
+            //        pos.y = end->data->row * m_cellHeight + m_cellHeight / 2;
+            //        m_positions.push_front(pos);
+            //        end = end->from;
+            //    }
+            //    
+            //}
         }
     }
 
-    if (input->IsKeyUp(SDLK_SPACE)) {
+    if (input->IsKeyUp(SDLK_SPACE) && m_positions.size() > 0) {
+
         m_player->SetPosition(m_positions.back());
         m_positions.clear();
     }
