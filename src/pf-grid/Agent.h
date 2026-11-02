@@ -59,26 +59,23 @@ public:
         for (int i = 1; i < m_stepList.size(); i++)
         {
             Node<Cell>* end = pf::GetPathV2(start, m_stepList[i], _cost);
+            start = m_stepList[i];
 
-            if (end->from != nullptr) {
+            //if (m_stepList.size() >= 1)
+            //    m_pathList.clear();
+            while (end->from != nullptr) {
 
-                if (m_stepList.size() >= 1)
-                    m_pathList.clear();
-                while (end->from != nullptr) {
-
-                    m_pathList.push_front(end);
-                    end = end->from;
-                }
+                m_pathList.push_front(end);
+                end = end->from;
             }
-            start = _step;
         }
 
-        Node<Cell>* end = pf::GetPathV2(start, endCell, _cost);
+        Node<Cell>* finalPath = pf::GetPathV2(start, endCell, _cost);
 
-        while (end->from != nullptr) {
+        while (finalPath->from != nullptr) {
 
-            m_pathList.push_front(end);
-            end = end->from;
+            m_pathList.push_front(finalPath);
+            finalPath = finalPath->from;
         }
 
     }
