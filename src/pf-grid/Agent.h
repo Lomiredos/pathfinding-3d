@@ -11,9 +11,17 @@ class Agent
 {
 private:
 
-    std::deque<Node<Cell>*> m_pathList;
+
+    //State machine à implémenter une fois SMTout clean, je crois  :D
+    enum class AgentState {
+        Patrol,
+        Direct,
+        Attack
+    };
+
     //index 0 => end
     std::deque<Node<Cell>*> m_stepList;
+    std::deque<Node<Cell>*> m_pathList;
 
     int m_priorityIndex = -1;
 
@@ -43,13 +51,14 @@ public:
     void AddStep(Node<Cell>* _start, Node<Cell>* _step, CostFn _cost, int _mapSize)
     {
         Node<Cell>* start = _start;
-        m_stepList.push_back(_step);
+        Node<Cell>* endCell = m_pathList.back();
 
+        m_stepList.push_back(_step);
         m_pathList.clear();
 
         for (int i = 1; i < m_stepList.size(); i++)
         {
-            Node<Cell>* end = pf::GetPathV2(_start, m_stepList[i], _cost);
+            Node<Cell>* end = pf::GetPathV2(start, m_stepList[i], _cost);
 
             if (end->from != nullptr) {
 
@@ -61,17 +70,22 @@ public:
                     end = end->from;
                 }
             }
-
-            end->from == nullptr;
             start = _step;
         }
 
+        Node<Cell>* end = pf::GetPathV2(start, endCell, _cost);
 
-        StorePath(start, m_stepList[0], _cost, _mapSize);
+        while (end->from != nullptr) {
+
+            m_pathList.push_front(end);
+            end = end->from;
+        }
+
     }
 
     void ClearPath() { m_pathList.clear(); m_stepList.clear(); }
 
+    Node<Cell>* GetNext();
     Node<Cell>* MoveToNext();
 
     std::deque<Node<Cell>*> GetPathList() { return m_pathList; }

@@ -76,7 +76,6 @@ void SampleScene::OnUpdate()
         int index = getGridIndex(mousePos);
         std::cout << index << std::endl;
 
-
         auto valide = [](int _index, int _gridSize) {return _index >= 0 && _index < _gridSize * _gridSize;};
 
         if (valide(index, m_grid.size)) {
@@ -97,7 +96,6 @@ void SampleScene::OnUpdate()
 
         int index = getGridIndex(mousePos);
         std::cout << index << std::endl;
-
 
         auto valide = [](int _index, int _gridSize) {return _index >= 0 && _index < _gridSize * _gridSize; };
 
@@ -123,7 +121,7 @@ void SampleScene::OnUpdate()
 
     if (m_agent->GetPathList().size() > 0) {
 
-        Node<Cell>* newPos = m_agent->MoveToNext();
+        Node<Cell>* newPos = m_agent->GetNext();
 
         if (newPos != nullptr)
         {
@@ -131,9 +129,10 @@ void SampleScene::OnUpdate()
 
             float dist = Vector2f::DistanceSqr(m_player->GetPosition(), pos);
             if (dist < 0.001f) {
-                m_positions.pop_front();
+                newPos = m_agent->MoveToNext();
             }
-            m_player->GoTo(pos, 10.f);
+
+            m_player->GoTo(pos, 100.f);
       
             for (int i = 0; i < m_agent->GetPathList().size(); i++)
             {
@@ -142,11 +141,8 @@ void SampleScene::OnUpdate()
                 Debug::DrawCircle(pos2, m_cellWidth / 5, Color::Red, true);
 
             }
+
         }
+
     }
-
-
-
-    
-
 }

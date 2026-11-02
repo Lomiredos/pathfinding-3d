@@ -2,10 +2,7 @@
 
 void AgentManager::UpdateAgents()
 {
-    for (int i = 0; i < m_agentList.size(); i++)
-    {
-        m_agentList[i]->MoveToNext();
-    }
+    //Update les positions, chemins, etc...
 }
 
 
