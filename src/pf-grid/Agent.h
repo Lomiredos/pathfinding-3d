@@ -12,28 +12,25 @@ class Agent
 private:
 
     std::deque<Node<Cell>*> m_pathList;
-    std::vector<Agent*> m_priorityList;
-
-    int m_priorityIndex = -1;
-
     //index 0 => end
     std::deque<Node<Cell>*> m_stepList;
 
+    int m_priorityIndex = -1;
+
     bool patrol;
 public:
-
-    //Ajoute la liste de cell dans pathList
     template<typename CostFn>
     void StorePath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, int _mapSize)
     {
+        m_stepList.clear();
+
         Node<Cell>* end = pf::GetPathV2(_start, _end, _cost);
 
-        if (m_stepList.size() == 0)
-            m_stepList.push_front(end);
+        m_stepList.push_front(end);
 
         if (end->from != nullptr) {
 
-            if(m_stepList.size() <= 1)
+            if(m_stepList.size() >= 1)
                 m_pathList.clear();
             while (end->from != nullptr) {
 
@@ -52,16 +49,31 @@ public:
 
         for (int i = 1; i < m_stepList.size(); i++)
         {
-            StorePath(start, m_stepList[i], _cost, _mapSize);
+            Node<Cell>* end = pf::GetPathV2(_start, m_stepList[i], _cost);
+
+            if (end->from != nullptr) {
+
+                if (m_stepList.size() >= 1)
+                    m_pathList.clear();
+                while (end->from != nullptr) {
+
+                    m_pathList.push_front(end);
+                    end = end->from;
+                }
+            }
+
+            end->from == nullptr;
             start = _step;
         }
-        StorePath(start, m_stepList[0], _cost, _mapSize);
 
+
+        StorePath(start, m_stepList[0], _cost, _mapSize);
     }
+
+    void ClearPath() { m_pathList.clear(); m_stepList.clear(); }
 
     Node<Cell>* MoveToNext();
 
-    //Qui dans ma liste
-    bool IsInList(Agent* _who);
+    std::deque<Node<Cell>*> GetPathList() { return m_pathList; }
 };
 

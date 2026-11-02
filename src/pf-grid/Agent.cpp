@@ -17,15 +17,15 @@ Node<Cell>* Agent::MoveToNext()
     return m_pathList.front(); 
 }
 
-bool Agent::IsInList(Agent* _who)
-{
-    if (m_priorityList.size() == 0)
-        return false;
-
-    for (int i = 0; i < m_priorityList.size(); i++)
-    {
-        if (m_priorityList[i] == _who)
-            return true;
-    }
-    return false;
-}
+//bool Agent::IsInList(Agent* _who)
+//{
+//    if (m_priorityList.size() == 0)
+//        return false;
+//
+//    for (int i = 0; i < m_priorityList.size(); i++)
+//    {
+//        if (m_priorityList[i] == _who)
+//            return true;
+//    }
+//    return false;
+//}
