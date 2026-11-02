@@ -1,4 +1,4 @@
 #pragma once
 
-#include <SDKDDKVer.h>
+#include <sdkddkver.h>
 #include "cpu-engine.h"

@@ -21,9 +21,12 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <Ws2tcpip.h>
+#include <ws2tcpip.h>
 
 #include <stdlib.h>
+#include <cassert>
+#include <cstring>
+#include <atomic>
 #include <malloc.h>
 #include <memory.h>
 #include <tchar.h>

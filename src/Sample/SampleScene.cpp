@@ -5,6 +5,7 @@
 #include "Debug.h"
 
 #include <iostream>
+#include <cmath>
 
 inline Color heightToColor(float _height) {
     if (_height < -0.5f)  return Color(10, 30, 100);   // abysses
