@@ -1,0 +1,7 @@
+LIBRARY wmvcore.dll
+EXPORTS
+WMCreateSyncReader
+WMCreateReader
+WMCreateEditor
+WMCreateWriter
+WMCreateProfileManager
