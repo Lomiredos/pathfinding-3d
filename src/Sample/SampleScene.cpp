@@ -90,7 +90,7 @@ void SampleScene::OnUpdate()
                 };
 
             Node<Cell>* end = pf::GetPathV2(&m_grid.map[playerPos], &m_grid.map[index], heightComp);
-
+            
             if (end->from != nullptr) {
 
                 m_positions.clear();

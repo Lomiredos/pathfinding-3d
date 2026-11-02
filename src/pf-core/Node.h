@@ -8,6 +8,7 @@ struct Node {
     T* data;
 
     bool visited = false;
+    bool taken = false;
     Node* from = nullptr;
     float dist = std::numeric_limits<float>::infinity();
 
