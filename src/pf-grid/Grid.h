@@ -9,10 +9,14 @@ struct Grid {
     int size;
 
     Grid(int _size, int _wallRatio);
-    Grid(int _size);
 
     void ResetGrid();
+
+    void Switch(int _index, bool _dest);
 private:
-    void addNeighBors();
+    void updateVerticalDiag(int _index, bool _left);
+    void updateHorizontalDiag(int _index, bool _up);
+    void updateNeighbors(int _index, bool _dest);
+
     bool isWalkable(int _index);
 };

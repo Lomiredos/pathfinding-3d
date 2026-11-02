@@ -1,93 +1,38 @@
 #include "Grid.h"
 #include <random>
-#define FNL_IMPL
-#include "FastNoiseLite.h"
 
-inline float lissage(float _height) {
-    if (_height < -0.5f)  return -0.51f;   // abysses
-    if (_height < -0.3f) return - 0.31f;   // eau profonde
-    if (_height < -0.15f) return - 0.151f;   // eau moyenne
-    if (_height < -0.05f) return - 0.051f;   // eau peu profonde
-    if (_height < 0.0f) return  -0.1f;   // sable humide
-    if (_height < 0.05f) return  0.049f;   // sable
-    if (_height < 0.1f) return  0.09f;   // prairie
-    if (_height < 0.2f)  return 0.19f;    // herbe
-    if (_height < 0.3f)  return 0.29f;    // forêt claire
-    if (_height < 0.4f)  return 0.39f;    // forêt dense
-    if (_height < 0.5f)  return 0.49f;    // collines
-    if (_height < 0.6f)  return 0.59f;   // roche
-    if (_height < 0.7f)  return 0.69f;   // haute roche
-    return 0.79f;                         // neige
+
+int getIndex(const Cell* _c, int _size) {
+    return _c->col + _c->row * _size;
 }
 
-inline bool isOnSameHeight(float _a, float _b) {
-    std::vector<float> heights{ -0.5f, -0.3f, -0.15f, -0.05f, 0.0f, 0.05f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f };
-
-    size_t i;
-    for (i = 0; i < heights.size() - 1; i++) {
-        if (_a < heights[i]) break;
-    }
-    size_t j;
-    for (j = 0; j < heights.size() - 1; j++) {
-        if (_a < heights[j]) break;
-    }
-    return i == j;
+bool isDiagFree(const std::vector<Node<Cell>>& _grid, int _index, std::pair<int, int> _mod, int _gridSize) {
+    return _grid[_index + _mod.first * -1].data->isWalkable && _grid[_index + _gridSize * _mod.second * -1].data->isWalkable;
 }
 
+void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize) {
+    _grid[_index].neighbors.clear();
+    const std::vector<std::pair<int, int>> mods{ {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1} }; // 8 copains
 
-void Grid::addNeighBors()
-{
+    for (const std::pair<int, int>& mod : mods) {
 
-    //on ajoute les voisins
-    for (int i = 0; i < size * size; i++) {
+        if (mod.second == -1 && _grid[_index].data->row == 0)             continue; // si on est la ligne du bas et qu'on va en bas
+        if (mod.second ==  1 && _grid[_index].data->row == _gridSize - 1) continue; // ligne bas + bas
+        if (mod.first  == -1 && _grid[_index].data->col == 0)             continue; // col gauche + gauche
+        if (mod.first  ==  1 && _grid[_index].data->col == _gridSize - 1) continue; // col droite + droite
 
-        std::vector<Node<Cell>*> neighbors;
+        int newIndex = _index + 1 * mod.first + _gridSize * mod.second;
 
-        if (i + 1 < size * size && isWalkable(i + 1) && map[i].data->col != size - 1) {
-            neighbors.push_back(&map[i + 1]);
-        }
+        if (_grid[newIndex].data->isWalkable == false) continue;
 
-        if (i - 1 >= 0 && isWalkable(i - 1) && map[i].data->col != 0) {
-            neighbors.push_back(&map[i - 1]);
-        }
-
-        if (i + size < size * size && isWalkable(i + size)) {
-            neighbors.push_back(&map[i + size]);
-
-            //diagonal bas
-
-            //gauche
-            if (i + size - 1 >= 0 && isWalkable(i + size - 1) && map[i].data->col != 0 && isOnSameHeight(map[i].data->height,map[i + size - 1].data->height)) {
-                neighbors.push_back(&map[i + size - 1]);
-            }
-
-            //droite
-            if (i + size + 1 < size * size && isWalkable(i + size + 1) && map[i].data->col != 0 && isOnSameHeight(map[i].data->height,map[i + size + 1].data->height)) {
-                neighbors.push_back(&map[i + size + 1]);
-            }
-        }
-
-        if (i - size >= 0 && isWalkable(i - size)) {
-            neighbors.push_back(&map[i - size]);
-
-            //diagonal haut
-            // 
-            //gauche
-            if (i - size - 1 >= 0 && isWalkable(i - size - 1) && map[i].data->col != 0 && isOnSameHeight(map[i].data->height,map[i - size - 1].data->height)) {
-                neighbors.push_back(&map[i - size - 1]);
-            }
-
-            //droite
-            if (i - size + 1 < size * size && isWalkable(i - size + 1) && map[i].data->col != 0 && isOnSameHeight(map[i].data->height,map[i - size + 1].data->height)) {
-                neighbors.push_back(&map[i - size + 1]);
-            }
-        }
+        if (std::abs(mod.first) + std::abs(mod.second) == 2) if (isDiagFree(_grid, newIndex, mod, _gridSize) == false) continue;
 
 
+        _grid[_index].neighbors.push_back(&_grid[newIndex]);
 
-        map[i].neighbors = neighbors;
     }
 }
+
 
 bool Grid::isWalkable(int _index) {
     return map[_index].data->isWalkable;
@@ -110,36 +55,14 @@ Grid::Grid(int _size, int _wallRatio) : size(_size) {
         map.push_back(node);
     }
 
-    addNeighBors();
-    //ok normalement ici tout est bon
-
-}
-
-Grid::Grid(int _size) : size(_size) {
-
-    fnl_state noise = fnlCreateState();
-    noise.seed = time(NULL);
-    
-
-    //on cree les node avec les datas
     for (size_t i = 0; i < _size * _size; i++) {
-        Node<Cell> node;
-
-        Cell* cell = new Cell();
-        cell->col = i % _size;
-        cell->row = i / _size;
-        cell->isWalkable = true;
-        cell->height = (fnlGetNoise2D(&noise, cell->col, cell->row));
-
-        node.data = cell;
-        map.push_back(node);
+        if (map[i].data->isWalkable)
+            addNeighBors(map, i, _size);
     }
-    addNeighBors();
 
     //ok normalement ici tout est bon
 
 }
-
 
 void Grid::ResetGrid() {
     for (size_t i = 0; i < size * size; i++)
@@ -149,3 +72,57 @@ void Grid::ResetGrid() {
         map[i].dist = std::numeric_limits<float>::infinity();
     }
 }
+
+void Grid::updateHorizontalDiag(int _index, bool _up) {
+
+    if (isWalkable(_index - 1) && isWalkable(_index + (size * _up ? 1 : -1)) && isWalkable(_index - 1 + (size * _up ? 1 : -1))) {
+        map[_index].neighbors.push_back(&map[_index - 1 + (size * _up ? 1 : -1)]);
+    }
+
+    if (isWalkable(_index + 1) && isWalkable(_index + (size * _up ? 1 : -1)) && isWalkable(_index + 1 + (size * _up ? 1 : -1))) {
+        map[_index].neighbors.push_back(&map[_index - 1 + (size * _up ? 1 : -1)]);
+    }
+}
+
+
+void Grid::updateVerticalDiag(int _index, bool _left) {
+    if (isWalkable(_index - (1 * _left ? -1 : 1)) && isWalkable(_index - size) && isWalkable(_index - (1 * _left ? -1 : 1) - size)) {
+        map[_index].neighbors.push_back(&map[_index - (1 * _left ? -1 : 1) - size]);
+    }
+
+    if (isWalkable(_index - (1 * _left ? -1 : 1)) && isWalkable(_index + size) && isWalkable(_index - (1 * _left ? -1 : 1) + size)) {
+        map[_index].neighbors.push_back(&map[_index - (1 * _left ? -1 : 1) + size]);
+    }
+}
+
+void Grid::updateNeighbors(int _index, bool _dest) {
+    if (_dest) {
+        addNeighBors(map, _index, size);
+        for (auto n : map[_index].neighbors) {
+            addNeighBors(map, getIndex(n->data, size), size);
+        }
+     }
+    else {
+
+        Node<Cell>* target = &map[_index];
+
+        for (auto n : map[_index].neighbors) {
+            n->neighbors.erase(
+                std::remove_if(n->neighbors.begin(), n->neighbors.end(), [target](const Node<Cell>* node) {
+                    return node == target;
+                    }),
+                n->neighbors.end()
+            );
+        }
+        for (auto n : map[_index].neighbors) {
+            addNeighBors(map, getIndex(n->data, size), size);
+        }
+        map[_index].neighbors.clear();
+    }
+}
+
+void Grid::Switch(int _index, bool _dest) {
+    map[_index].data->isWalkable = _dest;
+    updateNeighbors(_index, _dest);
+}
+
