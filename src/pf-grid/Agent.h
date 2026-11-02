@@ -1,7 +1,8 @@
 #pragma once
 #include <Cell.h>
 #include <vector>
-#include "Utils.h"
+#include "../pf-core/Utils.h"
+#include "../pf-core/Node.h"
 
 #include <deque>
 
