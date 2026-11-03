@@ -30,13 +30,7 @@ void SampleScene::fillWall() {
             if (cell->isWalkable == false) {
                 Debug::DrawRectangle({ j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2 }, { m_cellWidth, m_cellHeight }, Color::Red, true);
             }
-            else {
-                Debug::DrawRectangle(
-                    { j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2 },
-                    { m_cellWidth, m_cellHeight },
-                    heightToColor(cell->height),
-                    true);
-            }
+            
         }
     }
 
@@ -71,7 +65,7 @@ void SampleScene::OnUpdate()
     fillWall();
     Vector2f mousePos = input->GetMousePosition();
 
-    if (input->IsMouseHeld(SDL_BUTTON_LEFT)) {
+    if (input->IsMouseUp(SDL_BUTTON_LEFT)) {
 
         int index = getGridIndex(mousePos);
         std::cout << index << std::endl;
@@ -81,18 +75,16 @@ void SampleScene::OnUpdate()
         if (valide(index, m_grid.size)) {
             int playerPos = getGridIndex(m_player->GetPosition());
 
-            m_grid.ResetGrid();
-
             auto heightComp = [](const Node<Cell>* _a, const Node<Cell>* _b)
                 {
                     return std::fabs(_a->data->height - _b->data->height) * 10000 + (_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f;
                 };
 
-            m_agent->StorePath(&m_grid.map[playerPos], &m_grid.map[index], heightComp, m_grid.size);
+            m_agent->RecalculPath(&m_grid.map[playerPos], &m_grid.map[index], heightComp, m_grid, m_grid.size, true);
         }
     }
 
-    if (input->IsMouseHeld(SDL_BUTTON_RIGHT)) {
+    if (input->IsMouseUp(SDL_BUTTON_RIGHT)) {
 
         int index = getGridIndex(mousePos);
         std::cout << index << std::endl;
@@ -109,7 +101,7 @@ void SampleScene::OnUpdate()
                     return std::fabs(_a->data->height - _b->data->height) * 10000 + (_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f;
                 };
 
-            m_agent->AddStep(&m_grid.map[playerPos], &m_grid.map[index], heightComp, m_grid.size);
+            m_agent->RecalculPath(&m_grid.map[playerPos], &m_grid.map[index], heightComp, m_grid, m_grid.size, false);
         }
     }
 
@@ -119,30 +111,50 @@ void SampleScene::OnUpdate()
         m_agent->ClearPath();
     }
 
-    if (m_agent->GetPathList().size() > 0) {
 
-        Node<Cell>* newPos = m_agent->GetNext();
+    if (m_agent->GetPathList().empty() == false) {
 
-        if (newPos != nullptr)
-        {
-            Vector2f pos = { newPos->data->col * m_cellWidth + m_cellWidth / 2, newPos->data->row * m_cellHeight + m_cellHeight / 2 };
-
-            float dist = Vector2f::DistanceSqr(m_player->GetPosition(), pos);
-            if (dist < 0.001f) {
-                newPos = m_agent->MoveToNext();
-            }
-
-            m_player->GoTo(pos, 100.f);
-      
-            for (int i = 0; i < m_agent->GetPathList().size(); i++)
-            {
-                Vector2f pos2 = { m_agent->GetPathList()[i]->data->col * m_cellWidth + m_cellWidth / 2, m_agent->GetPathList()[i]->data->row * m_cellHeight + m_cellHeight / 2 };
-
-                Debug::DrawCircle(pos2, m_cellWidth / 5, Color::Red, true);
-
-            }
-
+        V2 vec = m_agent->GetPathList().front();
+        Vector2f target{ vec.x * m_cellWidth + m_cellWidth * 0.5f, vec.y * m_cellHeight + m_cellHeight * 0.5f};
+        m_player->GoTo(target, 100.f);
+        float dist = Vector2f::DistanceSqr(m_player->GetPosition(), target);
+        std::cout << dist << std::endl;
+        if (dist < 0.1f) {
+            m_agent->PopFront();
         }
 
     }
+    for (const V2& ele : m_agent->GetPathList())
+    {
+        Vector2f target{ ele.x * m_cellWidth + m_cellWidth * 0.5f, ele.y * m_cellHeight + m_cellHeight * 0.5f };
+        Debug::DrawCircle(target, m_cellWidth * 0.4f, Color::Red, true);
+
+    }
+
+    //if (m_agent->GetPathList().size() > 0) {
+
+    //    Node<Cell>* newPos = m_agent->GetNext();
+
+    //    if (newPos != nullptr)
+    //    {
+    //        Vector2f pos = { newPos->data->col * m_cellWidth + m_cellWidth / 2, newPos->data->row * m_cellHeight + m_cellHeight / 2 };
+
+    //        float dist = Vector2f::DistanceSqr(m_player->GetPosition(), pos);
+    //        if (dist < 0.001f) {
+    //            newPos = m_agent->MoveToNext();
+    //        }
+
+    //        m_player->GoTo(pos, 100.f);
+    //  
+    //        for (int i = 0; i < m_agent->GetPathList().size(); i++)
+    //        {
+    //            Vector2f pos2 = { m_agent->GetPathList()[i]->data->col * m_cellWidth + m_cellWidth / 2, m_agent->GetPathList()[i]->data->row * m_cellHeight + m_cellHeight / 2 };
+
+    //            Debug::DrawCircle(pos2, m_cellWidth / 5, Color::Red, true);
+
+    //        }
+
+    //    }
+
+    //}
 }

@@ -1,7 +1,7 @@
 #include "Agent.h"
 
 
-Node<Cell>* Agent::MoveToNext()
+/*Node<Cell>* Agent::MoveToNext()
 {
     //Si le chemin est vide
     if (m_pathList.size() <= 1)
@@ -23,4 +23,4 @@ Node<Cell>* Agent::GetNext()
         return m_pathList[1];
 
     return nullptr;
-}
+}*/

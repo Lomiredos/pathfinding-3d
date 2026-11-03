@@ -16,7 +16,7 @@ class DummyEntity;
 class SampleScene : public Scene
 {
 
-    Grid m_grid{ 180 };
+    Grid m_grid{ 30, 10000000 };
     DummyEntity* m_player;
 
     //Non complet, à ne pas utiliser de suite
