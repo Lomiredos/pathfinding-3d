@@ -1,5 +1,5 @@
 #pragma once
-#include "Entity.h"
+#include "../LightEngine/Entity.h"
 
 class DummyEntity : public Entity
 {

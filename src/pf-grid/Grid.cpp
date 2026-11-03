@@ -1,5 +1,6 @@
 #include "Grid.h"
 #include <random>
+#include <algorithm>
 
 
 int getIndex(const Cell* _c, int _size) {
@@ -7,12 +8,19 @@ int getIndex(const Cell* _c, int _size) {
 }
 
 bool isDiagFree(const std::vector<Node<Cell>>& _grid, int _index, std::pair<int, int> _mod, int _gridSize) {
-    return _grid[_index + _mod.first * -1].data->isWalkable && _grid[_index + _gridSize * _mod.second * -1].data->isWalkable;
+    return _grid[_index + _mod.first * -1].data->isWalkable &&
+           _grid[_index + _gridSize * _mod.second * -1].data->isWalkable; // verifie si les deux case a coté de la diag sont ok
 }
 
-void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize) {
+void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize, bool _allowDiags)
+{
     _grid[_index].neighbors.clear();
-    const std::vector<std::pair<int, int>> mods{ {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1} }; // 8 copains
+    std::vector<std::pair<int, int>> mods;
+
+    if (_allowDiags)
+        mods = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}}; // 8 copains
+    else
+        mods = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}}; // 4 copains
 
     for (const std::pair<int, int>& mod : mods) {
 
@@ -25,6 +33,7 @@ void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize) {
 
         if (_grid[newIndex].data->isWalkable == false) continue;
 
+        // only check when _allowDiags == true;
         if (std::abs(mod.first) + std::abs(mod.second) == 2) if (isDiagFree(_grid, newIndex, mod, _gridSize) == false) continue;
 
 
@@ -33,12 +42,12 @@ void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize) {
     }
 }
 
-
 bool Grid::isWalkable(int _index) {
     return map[_index].data->isWalkable;
 }
 
-Grid::Grid(int _size, int _wallRatio) : size(_size) {
+Grid::Grid(int _size) : size(_size)
+{
 
     srand(time(NULL));
 
@@ -49,19 +58,14 @@ Grid::Grid(int _size, int _wallRatio) : size(_size) {
         Cell* cell = new Cell();
         cell->col = i % _size;
         cell->row = i / _size;
-        cell->isWalkable = i == 0 ? true : rand() % _wallRatio != 0 ? true : false;
-        cell->height = 0.f;
+        cell->isWalkable = (cell->col != 0 && cell->col != _size - 1) && (cell->row != 0 && cell->row != _size - 1);
+        cell->height = rand() % 2;
         node.data = cell;
         map.push_back(node);
     }
 
-    for (size_t i = 0; i < _size * _size; i++) {
-        if (map[i].data->isWalkable)
-            addNeighBors(map, i, _size);
-    }
-
-    //ok normalement ici tout est bon
-
+    resetNeighbors();
+    // ok normalement ici tout est bon
 }
 
 void Grid::ResetGrid() {
@@ -72,34 +76,22 @@ void Grid::ResetGrid() {
         map[i].dist = std::numeric_limits<float>::infinity();
     }
 }
-
-void Grid::updateHorizontalDiag(int _index, bool _up) {
-
-    if (isWalkable(_index - 1) && isWalkable(_index + (size * _up ? 1 : -1)) && isWalkable(_index - 1 + (size * _up ? 1 : -1))) {
-        map[_index].neighbors.push_back(&map[_index - 1 + (size * _up ? 1 : -1)]);
-    }
-
-    if (isWalkable(_index + 1) && isWalkable(_index + (size * _up ? 1 : -1)) && isWalkable(_index + 1 + (size * _up ? 1 : -1))) {
-        map[_index].neighbors.push_back(&map[_index - 1 + (size * _up ? 1 : -1)]);
+void Grid::resetNeighbors()
+{
+    for (size_t i = 0; i < size * size; i++)
+    {
+        if (map[i].data->isWalkable)
+            addNeighBors(map, i, size, allowDiags);
     }
 }
 
+void Grid::updateNeighbors(int _index, bool _dest)
+{
 
-void Grid::updateVerticalDiag(int _index, bool _left) {
-    if (isWalkable(_index - (1 * _left ? -1 : 1)) && isWalkable(_index - size) && isWalkable(_index - (1 * _left ? -1 : 1) - size)) {
-        map[_index].neighbors.push_back(&map[_index - (1 * _left ? -1 : 1) - size]);
-    }
-
-    if (isWalkable(_index - (1 * _left ? -1 : 1)) && isWalkable(_index + size) && isWalkable(_index - (1 * _left ? -1 : 1) + size)) {
-        map[_index].neighbors.push_back(&map[_index - (1 * _left ? -1 : 1) + size]);
-    }
-}
-
-void Grid::updateNeighbors(int _index, bool _dest) {
     if (_dest) {
-        addNeighBors(map, _index, size);
+        addNeighBors(map, _index, size, allowDiags);
         for (auto n : map[_index].neighbors) {
-            addNeighBors(map, getIndex(n->data, size), size);
+            addNeighBors(map, getIndex(n->data, size), size, allowDiags);
         }
      }
     else {
@@ -115,7 +107,7 @@ void Grid::updateNeighbors(int _index, bool _dest) {
             );
         }
         for (auto n : map[_index].neighbors) {
-            addNeighBors(map, getIndex(n->data, size), size);
+            addNeighBors(map, getIndex(n->data, size), size, allowDiags);
         }
         map[_index].neighbors.clear();
     }
