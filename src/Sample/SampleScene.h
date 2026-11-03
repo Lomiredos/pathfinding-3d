@@ -29,9 +29,14 @@ class SampleScene : public Scene
     float m_cellHeight;
     float m_cellWidth;
 
+    bool m_debugMode = false;
+
+    bool m_selectState = false;
+
 private:
     int getGridIndex(const Vector2f& _mousePos);
     void fillWall();
+    void drawNeighbors();
 
 public:
     void OnInitialize() override;
