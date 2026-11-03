@@ -1,5 +1,6 @@
 #include "Grid.h"
 #include <random>
+#include <algorithm>
 
 
 int getIndex(const Cell* _c, int _size) {
