@@ -59,7 +59,7 @@ Grid::Grid(int _size) : size(_size)
         cell->col = i % _size;
         cell->row = i / _size;
         cell->isWalkable = (cell->col != 0 && cell->col != _size - 1) && (cell->row != 0 && cell->row != _size - 1);
-        cell->height = rand() % 2;
+        cell->height = 0;
         node.data = cell;
         map.push_back(node);
     }

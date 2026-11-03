@@ -49,7 +49,7 @@ class SampleScene : public Scene
 
     Agent* m_agent = new Agent();
 
-    std::deque<Vector2f> m_positions;
+    //std::deque<Vector2f> m_positions;
 
     float m_cellHeight;
     float m_cellWidth;
@@ -69,7 +69,7 @@ private:
     void CheckAllAction(const Vector2f& _mousePos);
 
     void GoTo(Node<Cell>* _node);
-    void FinishTravel();
+    //void FinishTravel();
 
     void DrawTarget();
 

@@ -100,6 +100,7 @@ void SampleScene::OnInitialize()
     int WindowHeight = GetWindowHeight();
     int WindowWidth = GetWindowWidth();
 
+    //m_grid.SetDiags(false);
     m_cellHeight = (float)WindowHeight / m_grid.size;
     m_cellWidth = (float)WindowWidth / m_grid.size;
 
@@ -131,11 +132,11 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
             GoTo(m_selectedNode);
     }
 
-    if (m_actionMap.isActive(Action::FinishTravel))
-    {
-        if (m_positions.empty() == false)
-            FinishTravel();
-    }
+    //if (m_actionMap.isActive(Action::FinishTravel))
+    //{
+    //    if (m_positions.empty() == false)
+    //        FinishTravel();
+    //}
 
     if (m_actionMap.isActive(Action::ToggleDebugMode))
     {
@@ -201,29 +202,15 @@ void SampleScene::GoTo(Node<Cell>* _node)
         return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
     };
 
-    Node<Cell>* end = pf::GetPathV2(&m_grid.map[playerPos], _node, heightComp);
-
-    if (end->from != nullptr)
-    {
-
-        m_positions.clear();
-        while (end->from != nullptr)
-        {
-            Vector2f pos;
-            pos.x = end->data->col * m_cellWidth + m_cellWidth / 2;
-            pos.y = end->data->row * m_cellHeight + m_cellHeight / 2;
-            m_positions.push_front(pos);
-            end = end->from;
-        }
-    }
+    m_agent->RecalculPath(&m_grid.map[playerPos], _node, heightComp, &m_grid, m_grid.size, false);
 }
 
-void SampleScene::FinishTravel()
-{
-
-    m_player->SetPosition(m_positions.back());
-    m_positions.clear();
-}
+//void SampleScene::FinishTravel()
+//{
+//    m_player
+//    m_player->SetPosition(m_agent->GetPathList().back());
+//    m_positions.clear();
+//}
 
 void SampleScene::OnUpdate()
 {
@@ -233,7 +220,6 @@ void SampleScene::OnUpdate()
     Vector2f mousePos = input->GetMousePosition();
 
     CheckAllAction(mousePos);
-    if (m_positions.empty() == false) {
 
     if (m_agent->GetPathList().empty() == false) {
 
@@ -241,8 +227,7 @@ void SampleScene::OnUpdate()
         Vector2f target{ vec.x * m_cellWidth + m_cellWidth * 0.5f, vec.y * m_cellHeight + m_cellHeight * 0.5f};
         m_player->GoTo(target, 100.f);
         float dist = Vector2f::DistanceSqr(m_player->GetPosition(), target);
-        std::cout << dist << std::endl;
-        if (dist < 0.1f) {
+       if (dist < 0.1f) {
             m_agent->PopFront();
         }
 

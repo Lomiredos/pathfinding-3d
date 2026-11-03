@@ -49,40 +49,37 @@ public:
     {
         V2 ele = m_pathList.front();
         m_pathList.pop_front();
-        if (ele.x != m_stepList.front()->data->col)
+        if (ele.x != m_stepList.back()->data->col)
             return;
-        if (ele.y != m_stepList.front()->data->row)
+        if (ele.y != m_stepList.back()->data->row)
             return;
 
-        m_stepList.pop_front();
+        m_stepList.pop_back();
     }
 
     template<typename CostFn>
-    void RecalculPath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, Grid _grid, int _mapSize, bool _erase)
+    void RecalculPath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, Grid* _grid, int _mapSize, bool _erase)
     {
         m_pathList.clear();
         if (_erase)
             m_stepList.clear();
 
-        m_stepList.push_back(_end);
+        m_stepList.push_front(_end);
 
-        _grid.ResetGrid();
+        for (size_t i = 0; i < m_stepList.size() - 1; i++)
+        {
+            _grid->ResetGrid();
+            Node<Cell>* end = pf::GetPathV2(m_stepList[i + 1], m_stepList[i], _cost);
 
+            std::deque<V2> depile = DepilePath(end);
+            m_pathList.insert(m_pathList.begin(), depile.begin(), depile.end());
+        }
+        _grid->ResetGrid();
         Node<Cell>* end = pf::GetPathV2(_start, m_stepList.back(), _cost);
 
         std::deque<V2> depile = DepilePath(end);
         m_pathList.insert(m_pathList.begin(), depile.begin(), depile.end());
-
-        for (size_t i = 0; i < m_stepList.size() - 1; i++)
-        {
-            _grid.ResetGrid();
-            Node<Cell>* end = pf::GetPathV2(m_stepList[i + 1], m_stepList[i], _cost);
-
-            std::deque<V2> depile = DepilePath(end);
-            m_pathList.insert(m_pathList.end(), depile.begin(), depile.end());
-        }
     }
-
 
     template<typename CostFn>
     void StorePath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, int _mapSize)
