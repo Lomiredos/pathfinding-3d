@@ -7,23 +7,15 @@
 #include <iostream>
 #include <cmath>
 
-inline Color heightToColor(float _height) {
-    if (_height < -0.5f)  return Color(10, 30, 100);   // abysses
-    if (_height < -0.3f)  return Color(20, 60, 160);   // eau profonde
-    if (_height < -0.15f) return Color(40, 110, 200);   // eau moyenne
-    if (_height < -0.05f) return Color(80, 170, 220);   // eau peu profonde
-    if (_height < 0.0f)  return Color(230, 215, 150);   // sable humide
-    if (_height < 0.05f) return Color(240, 225, 130);   // sable
-    if (_height < 0.1f)  return Color(170, 210, 100);   // prairie
-    if (_height < 0.2f)  return Color(100, 180, 70);    // herbe
-    if (_height < 0.3f)  return Color(50, 140, 50);    // forêt claire
-    if (_height < 0.4f)  return Color(30, 100, 40);    // forêt dense
-    if (_height < 0.5f)  return Color(120, 90, 60);    // collines
-    if (_height < 0.6f)  return Color(130, 130, 130);   // roche
-    if (_height < 0.7f)  return Color(180, 180, 180);   // haute roche
-    return Color(250, 250, 255);                         // neige
+namespace {
+    template <typename T>
+    bool find(const std::vector<T*, std::allocator<Node<Cell>* >> _vec, const Node<T>* elem) {
+        for (auto e : _vec) {
+            if (e == elem) return true;
+        }
+        return false;
+    }
 }
-
 void SampleScene::fillWall() {
     for (size_t i = 0; i < m_grid.size; i++) {
         for (size_t j = 0; j < m_grid.size; j++) {
@@ -31,16 +23,32 @@ void SampleScene::fillWall() {
             if (cell->isWalkable == false) {
                 Debug::DrawRectangle({ j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2 }, { m_cellWidth, m_cellHeight }, Color::Red, true);
             }
-            else {
-                Debug::DrawRectangle(
-                    { j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2 },
-                    { m_cellWidth, m_cellHeight },
-                    heightToColor(cell->height),
-                    true);
-            }
         }
     }
 
+}
+void SampleScene::drawNeighbors() {
+    for (size_t i = 0; i < m_grid.size; i++) {
+        for (size_t j = 0; j < m_grid.size; j++) {
+            const Node<Cell> node = m_grid.map[j + i * m_grid.size];
+            if (node.data->isWalkable == false) continue;
+            for (const Node<Cell>* neightbor : node.neighbors) {
+
+
+                Vector2f startPos = { node.data->col * m_cellWidth + m_cellWidth / 2, node.data->row * m_cellHeight + m_cellHeight / 2};
+                Vector2f nPos = { neightbor->data->col * m_cellWidth + m_cellWidth / 2, neightbor->data->row * m_cellHeight + m_cellHeight / 2};
+                Vector2f trans = nPos - startPos;
+                Vector2f midPos = startPos + trans / 3;
+
+                if (trans.Magnitude() * trans.Magnitude() > m_cellHeight * m_cellHeight + m_cellWidth * m_cellHeight) continue;
+
+
+
+                Debug::DrawLine(startPos, midPos, Color::Green);
+                
+            }
+        }
+    }
 }
 
 int SampleScene::getGridIndex(const Vector2f& _Pos) {
@@ -71,6 +79,22 @@ void SampleScene::OnUpdate()
     InputManager* input = InputManager::Get();
     fillWall();
     Vector2f mousePos = input->GetMousePosition();
+
+
+    if (input->IsKeyUp(SDLK_V)) {
+        m_debugMode = !m_debugMode;
+    }
+
+
+    if (input->IsMouseDown(SDL_BUTTON_RIGHT)) {
+        int index = getGridIndex(mousePos);
+        m_selectState = !m_grid.map[index].data->isWalkable;
+    }
+
+    if (input->IsMouseHeld(SDL_BUTTON_RIGHT)) {
+        int index = getGridIndex(mousePos);
+        m_grid.Switch(index, m_selectState);
+    }
 
     if (input->IsMouseHeld(SDL_BUTTON_LEFT)) {
 
@@ -125,8 +149,7 @@ void SampleScene::OnUpdate()
         }
     }
 
-
-
-    
-
+    if (m_debugMode) {
+        drawNeighbors();
+    }
 }
