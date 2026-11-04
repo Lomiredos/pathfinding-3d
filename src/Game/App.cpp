@@ -19,9 +19,16 @@ App::~App()
 
 void App::OnStart()
 {
-    // YOUR CODE HERE
-}
+    m_cube.CreateCube(0.5f, CPU_WHITE);
 
+    cpu_entity* e = cpuEngine.CreateEntity();
+    e->pMesh = &m_cube;
+    e->transform.SetPosition(0.f, 0.f, 5.f);
+
+    cpu_camera* cam = cpuEngine.GetCamera();
+    cam->transform.SetPosition(0.f, 2.f, 0.f);
+    cam->transform.LookAt(0.f, 0.f, 5.f);
+}
 void App::OnUpdate()
 {
     // YOUR CODE HERE

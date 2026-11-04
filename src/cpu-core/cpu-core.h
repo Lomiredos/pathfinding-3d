@@ -116,7 +116,7 @@ using cstr								= const char*;
 #define CPU_DELPTR(p)					{ if ( (p) ) { delete (p); (p) = nullptr; } }
 #define CPU_DELPTRS(p)					{ if ( (p) ) { delete [] (p); (p) = nullptr; } }
 #define CPU_STR(v)						std::to_string(v)
-#define CPU_CAPTION(v)					SetWindowText(cpu.GetHWND(), STR(v).c_str());
+#define CPU_CAPTION(v)					SetWindowTextA(cpu.GetHWND(), CPU_STR(v).c_str());
 #define CPU_RGBX(r,g,b)					((ui32)(((byte)(r)|((ui16)((byte)(g))<<8))|(((ui16)(byte)(b))<<16))|0xFF000000)
 #define CPU_RGBA(r,g,b,a)				((ui32)(((byte)(r)|((ui16)((byte)(g))<<8))|(((ui16)(byte)(b))<<16))|(((ui32)(byte)(a))<<24))
 #define CPU_R(rgba)						((rgba)&0xFF)
