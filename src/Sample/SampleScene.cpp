@@ -176,6 +176,10 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
         if (m_selectedNode)
         {
             m_selectedNode->data->height++;
+            m_grid.addNeighBors(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size);
+            for (auto n : m_grid.map[m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size].neighbors) {
+                m_grid.addNeighBors(n->data->col + n->data->row * m_grid.size);
+            }
         }
     }
 
@@ -184,7 +188,13 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
         if (m_selectedNode)
         {
             m_selectedNode->data->height--;
+            m_selectedNode->data->height++;
+            m_grid.addNeighBors(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size);
+            for (auto n : m_grid.map[m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size].neighbors) {
+                m_grid.addNeighBors(n->data->col + n->data->row * m_grid.size);
+            }
         }
+
     }
 }
 

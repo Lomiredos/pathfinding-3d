@@ -9,6 +9,7 @@ struct Grid
 
     int size;
     bool allowDiags = true;
+    float maxHeight = 3.f;
 
     Grid(int _size);
 
@@ -20,8 +21,11 @@ struct Grid
     }
     void Switch(int _index, bool _dest);
 
-private:
+    void addNeighBors(int _index);
     void resetNeighbors();
     void updateNeighbors(int _index, bool _dest);
     bool isWalkable(int _index);
+    void setMaxHeight(int _height) { maxHeight = _height; }
+
+    bool CanCross(int _index, int _index2);
 };
