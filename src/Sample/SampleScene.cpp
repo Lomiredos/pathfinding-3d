@@ -14,10 +14,9 @@ void SampleScene::fillWall() {
     for (size_t i = 0; i < m_grid.size; i++) {
         for (size_t j = 0; j < m_grid.size; j++) {
             const Cell* cell = m_grid.map[j + i * m_grid.size].data;
-            if (cell->isWalkable == false) {
-                Vector2f center = Vector2f(j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2);
-                Debug::DrawRectangle(center, {m_cellWidth, m_cellHeight}, Color::Red, true);
-            }
+            Vector2f center = Vector2f(j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2);
+            Debug::DrawRectangle(center, {m_cellWidth, m_cellHeight}, Color::Red, true);
+            
         }
     }
 
@@ -26,7 +25,7 @@ void SampleScene::drawNeighbors() {
     for (size_t i = 0; i < m_grid.size; i++) {
         for (size_t j = 0; j < m_grid.size; j++) {
             const Node<Cell> node = m_grid.map[j + i * m_grid.size];
-            if (node.data->isWalkable == false) continue;
+            
             for (const Node<Cell>* neightbor : node.neighbors) {
 
 
@@ -49,9 +48,7 @@ void SampleScene::drawHeight()
         for (size_t j = 0; j < m_grid.size; j++)
         {
             const Node<Cell> node = m_grid.map[j + i * m_grid.size];
-            if (node.data->isWalkable == false)
-                continue;
-
+           
             Vector2f startPos = {node.data->col * m_cellWidth + m_cellWidth / 2 - 3, node.data->row * m_cellHeight};
 
             Debug::DrawText(startPos, std::to_string((int)node.data->height), Color::White);
@@ -70,19 +67,17 @@ void SampleScene::DrawTarget()
 
 void SampleScene::SetUpActionMap()
 {
-    m_actionMap.bind(Action::SelectCase, {{ee::input::MouseButton::Right, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::GoAtCase, {{ee::input::MouseButton::Left, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::FinishTravel, {{SDLK_SPACE, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::ToggleDebugMode, {{SDLK_V, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::ChangeDebugInfo, {{SDLK_C, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::StartSwitchWall, {{SDLK_W, ee::input::TriggerState::Down}});
-    m_actionMap.bind(Action::SwitchWall, {{SDLK_W, ee::input::TriggerState::Held}});
-    m_actionMap.bind(Action::AddHeight, {{SDLK_P, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::RemoveHeight, {{SDLK_M, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::AddHeight, {{SDLK_KP_PLUS, ee::input::TriggerState::Released}});     // pave num
-    m_actionMap.bind(Action::RemoveHeight, {{SDLK_KP_MINUS, ee::input::TriggerState::Released}}); // same
+    m_actionMap.bind(Action::SelectCase,        {{ee::input::MouseButton::Right, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::GoAtCase,          {{ee::input::MouseButton::Left, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::FinishTravel,      {{SDLK_SPACE, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::ToggleDebugMode,   {{SDLK_V, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::ChangeDebugInfo,   {{SDLK_C, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::AddHeight,         {{SDLK_P, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::RemoveHeight,      {{SDLK_M, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Action::AddHeight,         {{SDLK_KP_PLUS, ee::input::TriggerState::Released}});  // pave num
+    m_actionMap.bind(Action::RemoveHeight,      {{SDLK_KP_MINUS, ee::input::TriggerState::Released}}); // same
 }
-
+      
 int SampleScene::getGridIndex(const Vector2f& _Pos)
 {
 
@@ -147,30 +142,6 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
         m_debuginfo = (DebugInfo)(((int)m_debuginfo + 1) % (int)(DebugInfo::Count)); // sexy nan ?
     }
 
-    if (m_actionMap.isActive(Action::StartSwitchWall))
-    {
-        if (m_selectedNode)
-            m_selectState = m_selectedNode->data->isWalkable;
-        else
-        {
-            int index = getGridIndex(_mousePos);
-            m_selectState = !m_grid.map[index].data->isWalkable;
-        }
-    }
-
-    if (m_actionMap.isActive(Action::SwitchWall))
-    {
-        if (m_selectedNode)
-        {
-            m_grid.Switch(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size, m_selectState);
-        }
-        else
-        {
-            int index = getGridIndex(_mousePos);
-            m_grid.Switch(index, m_selectState);
-        }
-    }
-
     if (m_actionMap.isActive(Action::AddHeight))
     {
         if (m_selectedNode)
@@ -188,7 +159,6 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
         if (m_selectedNode)
         {
             m_selectedNode->data->height--;
-            m_selectedNode->data->height++;
             m_grid.addNeighBors(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size);
             for (auto n : m_grid.map[m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size].neighbors) {
                 m_grid.addNeighBors(n->data->col + n->data->row * m_grid.size);
@@ -238,7 +208,7 @@ void SampleScene::OnUpdate()
 {
 
     InputManager* input = InputManager::Get();
-    fillWall();
+    //fillWall();
     Vector2f mousePos = input->GetMousePosition();
 
     CheckAllAction(mousePos);

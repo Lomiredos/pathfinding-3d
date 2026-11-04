@@ -1,9 +1,12 @@
 #pragma once
 
-#include "../cpu-core/cpu_entity.h"
+#include "../pf-grid/Cell.h"
+#include "../cpu-engine/cpu_entity.h"
 
+class GCell : public Cell {
+public:
+    cpu_entity* entity;
 
-struct GCell{
-    int x, y;
-    float height;
-}
+    GCell(int _row, int _col, float _height) : Cell(_row, _col, _height) {}
+
+};

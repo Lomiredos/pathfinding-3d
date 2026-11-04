@@ -23,8 +23,6 @@ enum class Action
     FinishTravel,
     ToggleDebugMode,
     ChangeDebugInfo,
-    StartSwitchWall,
-    SwitchWall,
     AddHeight,
     RemoveHeight,
     Count
@@ -33,7 +31,7 @@ enum class Action
 class SampleScene : public Scene
 {
 
-    Grid m_grid{30};
+    Grid<Cell> m_grid{30};
     ee::input::ActionMap<Action> m_actionMap;
     DummyEntity* m_player;
     std::deque<Vector2f> m_positions;
