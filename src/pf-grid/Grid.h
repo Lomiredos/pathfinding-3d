@@ -3,7 +3,8 @@
 #include "Cell.h"
 #include <vector>
 
-struct Grid {
+struct Grid
+{
     std::vector<Node<Cell>> map;
 
     int size;

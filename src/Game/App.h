@@ -20,4 +20,5 @@ public:
 private:
     inline static App* s_pApp = nullptr;
     cpu_mesh m_cube;
+    cpu_mesh m_plane;
 };

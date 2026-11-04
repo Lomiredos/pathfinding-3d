@@ -20,6 +20,7 @@ App::~App()
 void App::OnStart()
 {
     m_cube.CreateCube(0.5f, CPU_WHITE);
+    m_plane.CreatePlane(10, 10);
 
     cpu_entity* e = cpuEngine.CreateEntity();
     e->pMesh = &m_cube;
