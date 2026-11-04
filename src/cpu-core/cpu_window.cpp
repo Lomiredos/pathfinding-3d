@@ -17,9 +17,9 @@ cpu_window::~cpu_window()
 void cpu_window::Initialize()
 {
 	s_wc.lpfnWndProc = WindowProc;
-	s_wc.hInstance = GetModuleHandle(NULL);
+	s_wc.hInstance = GetModuleHandleA(NULL);
 	s_wc.lpszClassName = "cpu-engine";
-	s_wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+	s_wc.hCursor = LoadCursorA(nullptr, (LPCSTR)IDC_ARROW);
 	RegisterClassA(&s_wc);
 }
 
@@ -61,7 +61,7 @@ bool cpu_window::Create(int width, int height, bool fullscreen)
 void cpu_window::Quit()
 {
 	if ( m_hWnd )
-		PostMessage(m_hWnd, WM_CLOSE, 0, 0);
+		PostMessageA(m_hWnd, WM_CLOSE, 0, 0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -82,10 +82,10 @@ bool cpu_window::Update()
 		return false;
 
 	MSG msg = {};
-	while ( PeekMessage(&msg, NULL, 0, 0, PM_REMOVE) )
+	while ( PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE) )
 	{
 		TranslateMessage(&msg);
-		DispatchMessage(&msg);
+		DispatchMessageA(&msg);
 	}
 
 	return m_hWnd!=nullptr;
@@ -122,7 +122,7 @@ LRESULT cpu_window::WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
 	if ( pWindow )
 		return pWindow->OnWindowProc(hWnd, message, wParam, lParam);
 
-	return DefWindowProc(hWnd, message, wParam, lParam);
+	return DefWindowProcA(hWnd, message, wParam, lParam);
 }
 
 LRESULT cpu_window::OnWindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -146,5 +146,5 @@ LRESULT cpu_window::OnWindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM 
 	if ( m_callback.IsValid() )
 		m_callback.Call(message, wParam, lParam);
 
-	return DefWindowProc(hWnd, message, wParam, lParam);
+	return DefWindowProcA(hWnd, message, wParam, lParam);
 }

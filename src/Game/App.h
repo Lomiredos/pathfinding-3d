@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../cpu-core/cpu_mesh.h"
+
 class App
 {
 public:
@@ -17,4 +19,5 @@ public:
 
 private:
     inline static App* s_pApp = nullptr;
+    cpu_mesh m_cube;
 };
