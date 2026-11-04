@@ -6,13 +6,15 @@
 #include"../pf-grid/AgentManager.h"
 
 #include <Vector>
-#include <Agent.h>
 
 #include <deque>
 
 #include "../LightEngine/Scene.h"
 #include "../pf-grid/Grid.h"
 #include "ActionMap.h"
+#include "StateMachine.h" 
+
+
 
 class DummyEntity;
 
@@ -23,7 +25,7 @@ enum class DebugInfo
     Count
 };
 
-enum class Action
+enum class Control
 {
     SelectCase,
     GoAtCase,
@@ -39,17 +41,15 @@ enum class Action
 
 class SampleScene : public Scene
 {
-
     Grid m_grid{30};
-    ee::input::ActionMap<Action> m_actionMap;
+    ee::input::ActionMap<Control> m_actionMap;
     DummyEntity* m_player;
 
     //Non complet, à ne pas utiliser de suite
     AgentManager* m_agentManager = new AgentManager();
 
     Agent* m_agent = new Agent();
-
-    //std::deque<Vector2f> m_positions;
+    StateMachine<Agent>* m_stateMachineA = new StateMachine<Agent>(m_agent, 3);
 
     float m_cellHeight;
     float m_cellWidth;
@@ -66,6 +66,7 @@ private:
     void drawNeighbors();
     void drawHeight();
     void SetUpActionMap();
+    void SetUpStateMachine();
     void CheckAllAction(const Vector2f& _mousePos);
 
     void GoTo(Node<Cell>* _node);
@@ -76,4 +77,15 @@ private:
 public:
     void OnInitialize() override;
     void OnUpdate() override;
+
+
+    //friend class PatrolState;
+    //friend class DirectState;
+    //friend class AttackState;
+    //friend class PatrolTransition;
+    //friend class DirectTransition;
+    //friend class AttackTransition;
+    //friend class PatrolCondition;
+    //friend class DirectCondition;
+    //friend class AttackCondition;
 };

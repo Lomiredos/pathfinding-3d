@@ -16,8 +16,6 @@ class Agent
 {
 private:
 
-
-    //State machine à implémenter une fois SMTout clean, je crois  :D
     enum class AgentState {
         Patrol,
         Direct,
@@ -28,6 +26,8 @@ private:
     std::deque<V2> m_pathList;
 
     int m_priorityIndex = -1;
+
+    bool m_patrol = true;
 
     std::deque<V2> DepilePath(Node<Cell>* _endNode)
     {
@@ -43,10 +43,16 @@ private:
         return result;
     }
 
+
 public:
+
+    void InvertStepList();
 
     void PopFront()
     {
+        if (m_patrol)
+            return;
+
         V2 ele = m_pathList.front();
         m_pathList.pop_front();
         if (ele.x != m_stepList.back()->data->col)
@@ -66,6 +72,9 @@ public:
 
         m_stepList.push_front(_end);
 
+        //if (m_patrol && m_pathList.front() == m_stepList.back())
+        //    m_stepList = DepileStep(m_stepList.back());
+
         for (size_t i = 0; i < m_stepList.size() - 1; i++)
         {
             _grid->ResetGrid();
@@ -81,63 +90,8 @@ public:
         m_pathList.insert(m_pathList.begin(), depile.begin(), depile.end());
     }
 
-    template<typename CostFn>
-    void StorePath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, int _mapSize)
-    {
-        m_stepList.clear();
-
-        Node<Cell>* end = pf::GetPathV2(_start, _end, _cost);
-
-        m_stepList.push_front(end);
-
-        if (end->from != nullptr) {
-
-            if(m_stepList.size() >= 1)
-                m_pathList.clear();
-            while (end->from != nullptr) {
-
-                //m_pathList.push_front(end);
-                end = end->from;
-            }
-        }
-    }
-    template<typename CostFn>
-    void AddStep(Node<Cell>* _start, Node<Cell>* _step, CostFn _cost, int _mapSize)
-    {
-        Node<Cell>* start = _start;
-        Node<Cell>* endCell = m_pathList.back();
-
-        m_stepList.push_back(_step);
-        m_pathList.clear();
-
-        for (int i = 1; i < m_stepList.size(); i++)
-        {
-            Node<Cell>* end = pf::GetPathV2(start, m_stepList[i], _cost);
-            start = m_stepList[i];
-
-            //if (m_stepList.size() >= 1)
-            //    m_pathList.clear();
-            while (end->from != nullptr) {
-
-                m_pathList.push_front(end);
-                end = end->from;
-            }
-        }
-
-        //Node<Cell>* finalPath = pf::GetPathV2(start, endCell, _cost);
-
-        //while (finalPath->from != nullptr) {
-
-        //    m_pathList.push_front(finalPath);
-        //    finalPath = finalPath->from;
-        //}
-
-    }
-
     void ClearPath() { m_pathList.clear(); m_stepList.clear(); }
-
-    //Node<Cell>* GetNext();
-    //Node<Cell>* MoveToNext();
+    void SetPatrol(bool patrol) { m_patrol = patrol; }
 
     std::deque<V2> GetPathList() { return m_pathList; }
 };

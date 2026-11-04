@@ -1,26 +1,26 @@
 #include "Agent.h"
 
-
-/*Node<Cell>* Agent::MoveToNext()
+void Agent::InvertStepList()
 {
-    //Si le chemin est vide
-    if (m_pathList.size() <= 1)
-        return nullptr;
+    std::deque<Node<Cell>*> result;
 
-    if (m_pathList[1]->data->taken)
-        return nullptr;
+    for (int i = 0; i < m_stepList.size(); i++)
+    {
+        result.push_back(m_stepList);
 
-    m_pathList.front()->data->taken = false;
-    m_pathList.pop_front();
 
-    m_pathList.front()->data->taken = true;
-    return m_pathList.front(); 
+    }
+
+
+
+    while (m_pathList.size() > 0)
+    {
+        V2 vect{ _endNode->data->col , _endNode->data->row };
+        result.push_front(vect);
+
+        _endNode = _endNode->from;
+    }
+    return result;
+  
+
 }
-
-Node<Cell>* Agent::GetNext()
-{
-    if (m_pathList.size() >= 2)
-        return m_pathList[1];
-
-    return nullptr;
-}*/
