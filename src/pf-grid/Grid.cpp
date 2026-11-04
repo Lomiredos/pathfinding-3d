@@ -3,6 +3,13 @@
 #include <algorithm>
 
 
+bool Grid::CanCross(int _index, int _index2)
+{
+
+    return fabs(map[_index].data->height - map[_index2].data->height) < maxHeight;
+}
+
+
 int getIndex(const Cell* _c, int _size) {
     return _c->col + _c->row * _size;
 }
@@ -12,32 +19,32 @@ bool isDiagFree(const std::vector<Node<Cell>>& _grid, int _index, std::pair<int,
            _grid[_index + _gridSize * _mod.second * -1].data->isWalkable; // verifie si les deux case a coté de la diag sont ok
 }
 
-void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize, bool _allowDiags)
+void Grid::addNeighBors(int _index)
 {
-    _grid[_index].neighbors.clear();
+    map[_index].neighbors.clear();
     std::vector<std::pair<int, int>> mods;
 
-    if (_allowDiags)
+    if (allowDiags)
         mods = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}}; // 8 copains
     else
         mods = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}}; // 4 copains
 
     for (const std::pair<int, int>& mod : mods) {
 
-        if (mod.second == -1 && _grid[_index].data->row == 0)             continue; // si on est la ligne du bas et qu'on va en bas
-        if (mod.second ==  1 && _grid[_index].data->row == _gridSize - 1) continue; // ligne bas + bas
-        if (mod.first  == -1 && _grid[_index].data->col == 0)             continue; // col gauche + gauche
-        if (mod.first  ==  1 && _grid[_index].data->col == _gridSize - 1) continue; // col droite + droite
+        if (mod.second == -1 && map[_index].data->row == 0)             continue; // si on est la ligne du bas et qu'on va en bas
+        if (mod.second ==  1 && map[_index].data->row == size - 1) continue; // ligne bas + bas
+        if (mod.first  == -1 && map[_index].data->col == 0)             continue; // col gauche + gauche
+        if (mod.first  ==  1 && map[_index].data->col == size - 1) continue; // col droite + droite
 
-        int newIndex = _index + 1 * mod.first + _gridSize * mod.second;
+        int newIndex = _index + 1 * mod.first + size * mod.second;
 
-        if (_grid[newIndex].data->isWalkable == false) continue;
+        if (map[newIndex].data->isWalkable == false) continue;
 
         // only check when _allowDiags == true;
-        if (std::abs(mod.first) + std::abs(mod.second) == 2) if (isDiagFree(_grid, newIndex, mod, _gridSize) == false) continue;
+        if (std::abs(mod.first) + std::abs(mod.second) == 2) if (isDiagFree(map, newIndex, mod, size) == false) continue;
 
-
-        _grid[_index].neighbors.push_back(&_grid[newIndex]);
+        if (CanCross(_index, newIndex))
+            map[_index].neighbors.push_back(&map[newIndex]);
 
     }
 }
@@ -45,6 +52,7 @@ void addNeighBors(std::vector<Node<Cell>>& _grid, int _index, int _gridSize, boo
 bool Grid::isWalkable(int _index) {
     return map[_index].data->isWalkable;
 }
+
 
 Grid::Grid(int _size) : size(_size)
 {
@@ -81,7 +89,7 @@ void Grid::resetNeighbors()
     for (size_t i = 0; i < size * size; i++)
     {
         if (map[i].data->isWalkable)
-            addNeighBors(map, i, size, allowDiags);
+            addNeighBors(i);
     }
 }
 
@@ -89,9 +97,9 @@ void Grid::updateNeighbors(int _index, bool _dest)
 {
 
     if (_dest) {
-        addNeighBors(map, _index, size, allowDiags);
+        addNeighBors(_index);
         for (auto n : map[_index].neighbors) {
-            addNeighBors(map, getIndex(n->data, size), size, allowDiags);
+            addNeighBors(getIndex(n->data, size));
         }
      }
     else {
@@ -107,7 +115,7 @@ void Grid::updateNeighbors(int _index, bool _dest)
             );
         }
         for (auto n : map[_index].neighbors) {
-            addNeighBors(map, getIndex(n->data, size), size, allowDiags);
+            addNeighBors(getIndex(n->data, size));
         }
         map[_index].neighbors.clear();
     }
