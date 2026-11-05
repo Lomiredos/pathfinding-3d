@@ -4,6 +4,10 @@
 #include "../pf-grid/Grid.h"
 #include "GCell.h"
 
+
+#include "Player.h"
+
+
 class App
 {
 public:
@@ -25,6 +29,10 @@ private:
 
     inline static App* s_pApp = nullptr;
     Grid<GCell> m_grid{ 20 };
+    float m_cellSize = 1.f;
     cpu_mesh m_cube;
-    cpu_mesh m_plane;
+    cpu_mesh m_sphere;
+
+    cpu_font m_font;
+    Player* m_player;
 };

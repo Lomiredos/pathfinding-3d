@@ -67,9 +67,9 @@ struct Grid
         }
     }
 
-    void setMaxHeight(int _height) { maxHeight = _height; }
+    void setMaxHeight(float _height) { maxHeight = _height; }
 
-    bool CanCross(int _index, int _index2)
+    bool CanCross(int _index, int _index2) const
     {
         return fabs(map[_index].data->height - map[_index2].data->height) < maxHeight;
     }
