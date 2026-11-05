@@ -4,10 +4,7 @@
 #include "../pf-grid/Grid.h"
 #include "GCell.h"
 
-
 #include "Player.h"
-#include "CameraDirector.h"
-
 
 class App
 {
@@ -49,18 +46,17 @@ private:
     int m_treatIndex = -1;
     int m_score = 0;
 
-    CameraDirector m_camera;
     XMFLOAT3 m_camTarget;
-    float m_camAngle = 0.f;       // angle actuel (0 = cote sud, +90 deg = cote a droite)
-    float m_camFrom = 0.f;        // angle au debut de la rotation
-    float m_camTo = 0.f;          // angle vise
-    float m_camT = 1.f;           // avancement de la rotation (1 = finie)
+    float m_camAngle = 0.f;
+    float m_camFrom = 0.f;
+    float m_camTo = 0.f;
+    float m_camT = 1.f;
     float m_camDuration = 0.7f;
-    float m_camStartVel = 0.f;    // vitesse angulaire au debut de la rotation (rad/s)
-    float m_camVel = 0.f;         // vitesse angulaire actuelle
-    int m_camRotDir = 0;          // sens de la rotation en cours (+1 droite, -1 gauche)
-    int m_camSide = 0;            // nombre de quarts de tour de la cam (0..3)
+    float m_camStartVel = 0.f;
+    float m_camVel = 0.f;
+    int m_camRotDir = 0;
+    int m_camSide = 0;
     float m_camDist = 20.f;
     float m_camHeight = 15.f;
-    int m_rStickDir = 0;          // pour ne tourner qu'une fois par poussee
+    int m_rStickDir = 0;
 };
