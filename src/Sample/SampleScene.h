@@ -32,8 +32,6 @@ enum class Control
     FinishTravel,
     ToggleDebugMode,
     ChangeDebugInfo,
-    StartSwitchWall,
-    SwitchWall,
     AddHeight,
     RemoveHeight,
     Count
@@ -41,8 +39,9 @@ enum class Control
 
 class SampleScene : public Scene
 {
-    Grid m_grid{30};
-    ee::input::ActionMap<Control> m_actionMap;
+
+    Grid<Cell> m_grid{30};
+    ee::input::ActionMap<Action> m_actionMap;
     DummyEntity* m_player;
 
     //Non complet, à ne pas utiliser de suite

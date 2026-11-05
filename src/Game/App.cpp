@@ -17,11 +17,32 @@ App::~App()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void App::OnStart()
-{
-    // YOUR CODE HERE
+
+void App::createGrid() {
+
+    for (int i = 0; i < m_grid.size; i++) {
+        for (int j = 0; j < m_grid.size; j++)
+        {
+            cpu_entity* e = cpuEngine.CreateEntity();
+            e->pMesh = &m_cube;
+            e->transform.sca.y = m_grid.map[i + j * m_grid.size].data->height;
+            e->transform.SetPosition(j, e->transform.sca.y / 2, i);
+
+            m_grid.map[i + j * m_grid.size].data->entity = e;
+        }
+    }
 }
 
+
+void App::OnStart()
+{
+    m_cube.CreateCube(0.5f, CPU_WHITE);
+
+    cpu_camera* cam = cpuEngine.GetCamera();
+    cam->transform.SetPosition(m_grid.size / 2, 15.f, -10.f);
+    cam->transform.LookAt(m_grid.size / 2, 0.f, m_grid.size / 2);
+    createGrid();
+}
 void App::OnUpdate()
 {
     // YOUR CODE HERE

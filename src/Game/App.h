@@ -1,5 +1,9 @@
 #pragma once
 
+#include "../cpu-core/cpu_mesh.h"
+#include "../pf-grid/Grid.h"
+#include "GCell.h"
+
 class App
 {
 public:
@@ -16,5 +20,11 @@ public:
     static void MyPixelShader(cpu_ps_io& io);
 
 private:
+    void createGrid();
+
+
     inline static App* s_pApp = nullptr;
+    Grid<GCell> m_grid{ 20 };
+    cpu_mesh m_cube;
+    cpu_mesh m_plane;
 };
