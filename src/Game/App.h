@@ -1,4 +1,4 @@
-#pragma once
+  #pragma once
 
 #include "../cpu-core/cpu_mesh.h"
 #include "../pf-grid/Grid.h"
@@ -18,6 +18,8 @@ public:
     void OnUpdate();
     void OnExit();
     void OnRender(int pass);
+
+    Grid<GCell>* GetGrid() { return &m_grid; }
 
     static void MyPixelShader(cpu_ps_io& io);
 

@@ -14,7 +14,7 @@ class Enemy
     cpu_entity* m_entity;
 
     Agent* m_agent;
-    StateMachine<int>* m_stateMachine;
+    StateMachine<Agent>* m_stateMachine;
 
 public:
 
