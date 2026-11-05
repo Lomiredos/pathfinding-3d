@@ -36,6 +36,9 @@ void App::createGrid() {
 
 void App::OnStart()
 {
+    m_enemy = new Enemy;
+    m_enemy->CreateEnemy();
+
     m_cube.CreateCube(0.5f, CPU_WHITE);
 
     cpu_camera* cam = cpuEngine.GetCamera();

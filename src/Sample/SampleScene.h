@@ -41,7 +41,7 @@ class SampleScene : public Scene
 {
 
     Grid<Cell> m_grid{30};
-    ee::input::ActionMap<Action> m_actionMap;
+    ee::input::ActionMap<Control> m_actionMap;
     DummyEntity* m_player;
 
     //Non complet, à ne pas utiliser de suite

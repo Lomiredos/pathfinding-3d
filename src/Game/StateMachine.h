@@ -2,6 +2,11 @@
 #include <vector>
 #include "Action.h"
 
+class A
+{
+    int i;
+};
+
 template<typename T>
 class StateMachine
 {
@@ -11,6 +16,7 @@ class StateMachine
     T* mOwner;
 
 public:
+    StateMachine(int i) {};
     StateMachine(T* owner, int stateCount);
     ~StateMachine();
 

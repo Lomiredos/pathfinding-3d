@@ -80,8 +80,8 @@ void SampleScene::SetUpActionMap()
     m_actionMap.bind(Control::FinishTravel, {{SDLK_SPACE, ee::input::TriggerState::Released}});
     m_actionMap.bind(Control::ToggleDebugMode, {{SDLK_V, ee::input::TriggerState::Released}});
     m_actionMap.bind(Control::ChangeDebugInfo, {{SDLK_C, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::StartSwitchWall, {{SDLK_W, ee::input::TriggerState::Down}});
-    m_actionMap.bind(Control::SwitchWall, {{SDLK_W, ee::input::TriggerState::Held}});
+    //m_actionMap.bind(Control::StartSwitchWall, {{SDLK_W, ee::input::TriggerState::Down}});
+    //m_actionMap.bind(Control::SwitchWall, {{SDLK_W, ee::input::TriggerState::Held}});
     m_actionMap.bind(Control::AddHeight, {{SDLK_P, ee::input::TriggerState::Released}});
     m_actionMap.bind(Control::RemoveHeight, {{SDLK_M, ee::input::TriggerState::Released}});
     m_actionMap.bind(Control::AddHeight, {{SDLK_KP_PLUS, ee::input::TriggerState::Released}});     // pave num
@@ -169,29 +169,29 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
         m_debuginfo = (DebugInfo)(((int)m_debuginfo + 1) % (int)(DebugInfo::Count)); // sexy nan ?
     }
 
-    if (m_actionMap.isActive(Control::StartSwitchWall))
-    {
-        if (m_selectedNode)
-            m_selectState = m_selectedNode->data->isWalkable;
-        else
-        {
-            int index = getGridIndex(_mousePos);
-            m_selectState = !m_grid.map[index].data->isWalkable;
-        }
-    }
+    //if (m_actionMap.isActive(Control::StartSwitchWall))
+    //{
+    //    if (m_selectedNode)
+    //        m_selectState = m_selectedNode->data->isWalkable;
+    //    else
+    //    {
+    //        int index = getGridIndex(_mousePos);
+    //        m_selectState = !m_grid.map[index].data->isWalkable;
+    //    }
+    //}
 
-    if (m_actionMap.isActive(Control::SwitchWall))
-    {
-        if (m_selectedNode)
-        {
-            m_grid.Switch(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size, m_selectState);
-        }
-        else
-        {
-            int index = getGridIndex(_mousePos);
-            m_grid.Switch(index, m_selectState);
-        }
-    }
+    //if (m_actionMap.isActive(Control::SwitchWall))
+    //{
+    //    if (m_selectedNode)
+    //    {
+    //        m_grid.Switch(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size, m_selectState);
+    //    }
+    //    else
+    //    {
+    //        int index = getGridIndex(_mousePos);
+    //        m_grid.Switch(index, m_selectState);
+    //    }
+    //}
 
     if (m_actionMap.isActive(Control::AddHeight))
     {
@@ -221,16 +221,16 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
 
 void SampleScene::GoTo(Node<Cell>* _node)
 {
-    int playerPos = getGridIndex(m_player->GetPosition());
+    //int playerPos = getGridIndex(m_player->GetPosition());
 
-    m_grid.ResetGrid();
+    //m_grid.ResetGrid();
 
-    auto heightComp = [](const Node<Cell>* _a, const Node<Cell>* _b)
-    {
-        return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
-    };
+    //auto heightComp = [](const Node<Cell>* _a, const Node<Cell>* _b)
+    //{
+    //    return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
+    //};
 
-    m_agent->RecalculPath(&m_grid.map[playerPos], _node, heightComp, &m_grid, m_grid.size, false);
+    //m_agent->RecalculPath(&m_grid.map[playerPos], _node, heightComp, &m_grid, m_grid.size, false);
 }
 
 //void SampleScene::FinishTravel()

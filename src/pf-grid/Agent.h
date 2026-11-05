@@ -3,8 +3,8 @@
 #include <vector>
 #include <Cell.h>
 
-#include "../pf-core/Utils.h"
-#include "../pf-core/Node.h"
+#include "pf-core/Utils.h"
+#include "pf-core/Node.h"
 #include "Grid.h"
 
 struct V2 {
@@ -28,19 +28,7 @@ private:
     int m_priorityIndex = -1;
 
 
-    std::deque<V2> DepilePath(Node<Cell>* _endNode)
-    {
-        std::deque<V2> result;
-
-        while (_endNode->from != nullptr)
-        {
-            V2 vect{ _endNode->data->col , _endNode->data->row };
-            result.push_front(vect);
-
-            _endNode = _endNode->from;
-        }
-        return result;
-    }
+    std::deque<V2> DepilePath(Node<Cell>* _endNode);
 
 
 public:
@@ -48,22 +36,10 @@ public:
 
     void InvertStepList();
 
-    void PopFront()
-    {
-        V2 ele = m_pathList.front();
-        m_pathList.pop_front();
-        if (ele.x != m_stepList.back()->data->col)
-            return;
-        if (ele.y != m_stepList.back()->data->row)
-            return;
+    void PopFront();
 
-        if (m_patrol)
-            return;
-        m_stepList.pop_back();
-    }
-
-    template<typename CostFn>
-    void RecalculPath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, Grid* _grid, int _mapSize, bool _erase)
+    template<typename CostFn, typename C >
+    void RecalculPath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, Grid<C>* _grid, int _mapSize, bool _erase)
     {
         m_pathList.clear();
         if (_erase)

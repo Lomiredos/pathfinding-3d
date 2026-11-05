@@ -3,6 +3,8 @@
 #include "../cpu-core/cpu_mesh.h"
 #include "../pf-grid/Grid.h"
 #include "GCell.h"
+#include "Enemy.h"
+
 
 class App
 {
@@ -25,6 +27,9 @@ private:
 
     inline static App* s_pApp = nullptr;
     Grid<GCell> m_grid{ 20 };
+
+    Enemy* m_enemy;
+
     cpu_mesh m_cube;
     cpu_mesh m_plane;
 };

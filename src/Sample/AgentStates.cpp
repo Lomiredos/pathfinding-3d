@@ -1,6 +1,5 @@
 #include "AgentStates.h"
 #include "../LightEngine/Vector.h"
-#include"App.h"
 
 void PatrolState::OnStart(Agent* pOwner)
 {
