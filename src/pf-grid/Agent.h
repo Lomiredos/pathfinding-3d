@@ -27,7 +27,6 @@ private:
 
     int m_priorityIndex = -1;
 
-    bool m_patrol = true;
 
     std::deque<V2> DepilePath(Node<Cell>* _endNode)
     {
@@ -45,14 +44,12 @@ private:
 
 
 public:
+    bool m_patrol = true;
 
     void InvertStepList();
 
     void PopFront()
     {
-        if (m_patrol)
-            return;
-
         V2 ele = m_pathList.front();
         m_pathList.pop_front();
         if (ele.x != m_stepList.back()->data->col)
@@ -60,6 +57,8 @@ public:
         if (ele.y != m_stepList.back()->data->row)
             return;
 
+        if (m_patrol)
+            return;
         m_stepList.pop_back();
     }
 
@@ -71,9 +70,6 @@ public:
             m_stepList.clear();
 
         m_stepList.push_front(_end);
-
-        //if (m_patrol && m_pathList.front() == m_stepList.back())
-        //    m_stepList = DepileStep(m_stepList.back());
 
         for (size_t i = 0; i < m_stepList.size() - 1; i++)
         {
@@ -94,5 +90,6 @@ public:
     void SetPatrol(bool patrol) { m_patrol = patrol; }
 
     std::deque<V2> GetPathList() { return m_pathList; }
+    std::deque<Node<Cell>*> GetStepList() { return m_stepList; }
 };
 

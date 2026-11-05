@@ -77,15 +77,4 @@ private:
 public:
     void OnInitialize() override;
     void OnUpdate() override;
-
-
-    //friend class PatrolState;
-    //friend class DirectState;
-    //friend class AttackState;
-    //friend class PatrolTransition;
-    //friend class DirectTransition;
-    //friend class AttackTransition;
-    //friend class PatrolCondition;
-    //friend class DirectCondition;
-    //friend class AttackCondition;
 };

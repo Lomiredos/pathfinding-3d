@@ -212,7 +212,6 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
 
 void SampleScene::GoTo(Node<Cell>* _node)
 {
-
     int playerPos = getGridIndex(m_player->GetPosition());
 
     m_grid.ResetGrid();
