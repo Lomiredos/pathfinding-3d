@@ -1,8 +1,10 @@
 #pragma once
-#include "pf-core/Node.h"
+#include "../pf-core/Node.h"
 #include "Cell.h"
 #include <vector>
-#include <random>
+#include <cmath>
+#include <cstdlib>
+#include <ctime>
 
 namespace {
     int getIndex(const Cell* _c, int _size) {
@@ -74,6 +76,97 @@ struct Grid
         return fabs(map[_index].data->height - map[_index2].data->height) < maxHeight;
     }
 
+    std::vector<int> neighbors4(int _index) const
+    {
+        std::vector<int> result;
+        int col = _index % size;
+        int row = _index / size;
+        if (col > 0)
+            result.push_back(_index - 1);
+        if (col < size - 1)
+            result.push_back(_index + 1);
+        if (row > 0)
+            result.push_back(_index - size);
+        if (row < size - 1)
+            result.push_back(_index + size);
+        return result;
+    }
+
+    std::vector<bool> floodFill(int _start) const
+    {
+        std::vector<bool> reached(size * size, false);
+        std::vector<int> stack{_start};
+        reached[_start] = true;
+        while (!stack.empty())
+        {
+            int i = stack.back();
+            stack.pop_back();
+            for (int n : neighbors4(i))
+            {
+                if (!reached[n] && CanCross(i, n))
+                {
+                    reached[n] = true;
+                    stack.push_back(n);
+                }
+            }
+        }
+        return reached;
+    }
+
+    void connectAll(int _start)
+    {
+        float floor = map[_start].data->height;
+
+        while (true)
+        {
+            std::vector<bool> reached = floodFill(_start);
+
+            std::vector<int> walls;
+            std::vector<int> bridges;
+            bool closedLeft = false;
+
+            for (int i = 0; i < size * size; i++)
+            {
+                if (reached[i])
+                    continue;
+
+                if (CanCross(_start, i))
+                {
+                    closedLeft = true; // case au sol mais pas atteinte : zone fermee
+                    continue;
+                }
+
+                int col = i % size;
+                int row = i / size;
+                if (col == 0 || col == size - 1 || row == 0 || row == size - 1)
+                    continue;
+
+                bool touchReached = false;
+                bool touchClosed = false;
+                for (int n : neighbors4(i))
+                {
+                    if (reached[n])
+                        touchReached = true;
+                    else if (CanCross(_start, n))
+                        touchClosed = true;
+                }
+                if (!touchReached)
+                    continue;
+
+                walls.push_back(i);
+                if (touchClosed)
+                    bridges.push_back(i);
+            }
+
+            if (!closedLeft || walls.empty())
+                break;
+
+            std::vector<int>& candidates = bridges.empty() ? walls : bridges;
+            map[candidates[rand() % candidates.size()]].data->height = floor;
+        }
+
+        resetNeighbors();
+    }
 };
 
 #include "Grid.inl"
