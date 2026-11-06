@@ -53,5 +53,4 @@ public:
 
     XMFLOAT2 GetWorldPos() { return { m_entity->transform.pos.x, m_entity->transform.pos.z }; }
 
-    friend class App;
 };

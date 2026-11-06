@@ -6,6 +6,18 @@
 
 #include "Player.h"
 
+struct Treat {
+    int index;
+    cpu_entity* entity;
+};
+
+enum class GameType {
+    Normal,
+    Run,
+    Count
+};
+
+
 class App
 {
 public:
@@ -22,6 +34,13 @@ public:
     static void MyPixelShader(cpu_ps_io& io);
 
 private:
+    void Lose();
+    void updateGrid();
+    int toIndex(int row, int col) const;
+    void getNextLayerDestruction();
+    void ResetGame();
+    int findTreatAt(int _index);
+    void drawTreats();
     void createGrid();
     void placeCamera(float _angle);
     void updateCamera(float _dt);
@@ -42,10 +61,32 @@ private:
     Player* m_player;
 
     cpu_mesh m_treatMesh;
-    cpu_entity* m_treat;
-    int m_treatIndex = -1;
+    std::vector<Treat> m_treats;
     int m_score = 0;
 
+    bool m_isFPS = false;
+
+    cpu_texture m_vertTexture;
+    cpu_material m_vertMaterial;
+
+    cpu_texture m_bleuTexture;
+    cpu_material m_bleuMaterial;
+
+
+    cpu_light m_light;
+
+    GameType m_gameMode = GameType::Normal;
+    std::vector<int> m_indexToMakeFall;
+
+    float m_wallFallTimer = 0.f;
+    float m_wallFallInter = 0.05f;
+
+    int m_destroyCount;
+
+    int m_exitIndex;
+
+
+    //cam data
     XMFLOAT3 m_camTarget;
     float m_camAngle = 0.f;
     float m_camFrom = 0.f;
