@@ -11,7 +11,7 @@ struct V2 {
     int x, y;
 };
 
-
+template<typename C>
 class Agent
 {
 private:
@@ -22,24 +22,58 @@ private:
         Attack
     };
 
-    std::deque<Node<Cell>*> m_stepList;
+    std::deque<Node<C>*> m_stepList;
+
     std::deque<V2> m_pathList;
 
     int m_priorityIndex = -1;
 
 
-    std::deque<V2> DepilePath(Node<Cell>* _endNode);
+    std::deque<V2> DepilePath(Node<C>* _endNode)
+    {
+        std::deque<V2> result;
+
+        while (_endNode->from != nullptr)
+        {
+            V2 vect{ _endNode->data->col , _endNode->data->row };
+            result.push_front(vect);
+
+            _endNode = _endNode->from;
+        }
+        return result;
+    }
 
 
 public:
     bool m_patrol = true;
 
-    void InvertStepList();
+    void InvertStepList()
+    {
+        std::deque<Node<C>*> result;
 
-    void PopFront();
+        for (int i = 0; i < m_stepList.size(); i++)
+        {
+            result.push_back(m_stepList.front());
+        }
+        m_stepList = result;
+    }
 
-    template<typename CostFn, typename C >
-    void RecalculPath(Node<Cell>* _start, Node<Cell>* _end, CostFn _cost, Grid<C>* _grid, int _mapSize, bool _erase)
+    void PopFront()
+    {
+        V2 ele = m_pathList.front();
+        m_pathList.pop_front();
+        if (ele.x != m_stepList.back()->data->col)
+            return;
+        if (ele.y != m_stepList.back()->data->row)
+            return;
+
+        if (m_patrol)
+            return;
+        m_stepList.pop_back();
+    }
+
+    template<typename CostFn>
+    void RecalculPath(Node<C>* _start, Node<C>* _end, CostFn _cost, Grid<C>* _grid, int _mapSize, bool _erase)
     {
         m_pathList.clear();
         if (_erase)
@@ -50,13 +84,13 @@ public:
         for (size_t i = 0; i < m_stepList.size() - 1; i++)
         {
             _grid->ResetGrid();
-            Node<Cell>* end = pf::GetPathV2(m_stepList[i + 1], m_stepList[i], _cost);
+            Node<C>* end = pf::GetPathV2(m_stepList[i + 1], m_stepList[i], _cost);
 
             std::deque<V2> depile = DepilePath(end);
             m_pathList.insert(m_pathList.begin(), depile.begin(), depile.end());
         }
         _grid->ResetGrid();
-        Node<Cell>* end = pf::GetPathV2(_start, m_stepList.back(), _cost);
+        Node<C>* end = pf::GetPathV2(_start, m_stepList.back(), _cost);
 
         std::deque<V2> depile = DepilePath(end);
         m_pathList.insert(m_pathList.begin(), depile.begin(), depile.end());
@@ -66,6 +100,6 @@ public:
     void SetPatrol(bool patrol) { m_patrol = patrol; }
 
     std::deque<V2> GetPathList() { return m_pathList; }
-    std::deque<Node<Cell>*> GetStepList() { return m_stepList; }
+    std::deque<Node<C>*> GetStepList() { return m_stepList; }
 };
 

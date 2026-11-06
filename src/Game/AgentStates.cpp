@@ -3,13 +3,13 @@
 #include "../LightEngine/Vector.h"
 #include "App.h"
 
-void PatrolState::OnStart(Agent* pOwner)
+void PatrolState::OnStart(Agent<GCell>* pOwner)
 {
     pOwner->SetPatrol(true);
 
 }
 
-void PatrolState::OnUpdate(Agent* pOwner)
+void PatrolState::OnUpdate(Agent<GCell>* pOwner)
 {
     if (pOwner->GetPathList().empty()) {
 
@@ -23,11 +23,11 @@ void PatrolState::OnUpdate(Agent* pOwner)
     }
     pOwner->PopFront();
 }
-void PatrolState::OnEnd(Agent* pOwner)
+void PatrolState::OnEnd(Agent<GCell>* pOwner)
 {
 }
 
-bool PatrolCondition::OnTest(Agent* owner)
+bool PatrolCondition::OnTest(Agent<GCell>* owner)
 {
     if (owner->m_patrol == false)
         return true;
@@ -39,20 +39,20 @@ bool PatrolCondition::OnTest(Agent* owner)
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-void DirectState::OnStart(Agent* pOwner)
+void DirectState::OnStart(Agent<GCell>* pOwner)
 {
 
 }
 
-void DirectState::OnUpdate(Agent* pOwner)
+void DirectState::OnUpdate(Agent<GCell>* pOwner)
 {
 
 }
-void DirectState::OnEnd(Agent* pOwner)
+void DirectState::OnEnd(Agent<GCell>* pOwner)
 {
 }
 
-bool DirectCondition::OnTest(Agent* owner)
+bool DirectCondition::OnTest(Agent<GCell>* owner)
 {
     return false;
 }
@@ -61,20 +61,20 @@ bool DirectCondition::OnTest(Agent* owner)
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-void AttackState::OnStart(Agent* pOwner)
+void AttackState::OnStart(Agent<GCell>* pOwner)
 {
 
 }
 
-void AttackState::OnUpdate(Agent* pOwner)
+void AttackState::OnUpdate(Agent<GCell>* pOwner)
 {
 
 }
-void AttackState::OnEnd(Agent* pOwner)
+void AttackState::OnEnd(Agent<GCell>* pOwner)
 {
 }
 
-bool AttackCondition::OnTest(Agent* owner)
+bool AttackCondition::OnTest(Agent<GCell>* owner)
 {
     return false;
 }

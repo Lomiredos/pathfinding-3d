@@ -45,10 +45,13 @@ void App::OnStart()
     cam->transform.SetPosition(m_grid.size / 2, 15.f, -10.f);
     cam->transform.LookAt(m_grid.size / 2, 0.f, m_grid.size / 2);
     createGrid();
+
+
+
 }
 void App::OnUpdate()
 {
-    // YOUR CODE HERE
+    m_enemy->Update();
 }
 
 void App::OnExit()

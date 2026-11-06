@@ -2,6 +2,7 @@
 
 #include <pf-grid/Agent.h>
 #include "StateMachine.h"
+#include "GCell.h"
 
 struct cpu_entity;
 struct cpu_mesh;
@@ -13,8 +14,8 @@ class Enemy
     cpu_mesh* m_mesh;
     cpu_entity* m_entity;
 
-    Agent* m_agent;
-    StateMachine<Agent>* m_stateMachine;
+    Agent<GCell>* m_agent;
+    StateMachine<Agent<GCell>>* m_stateMachine;
 
 public:
 

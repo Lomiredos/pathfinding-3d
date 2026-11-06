@@ -3,41 +3,41 @@
 #include "../pf-grid/Agent.h"
 
 
-class PatrolCondition: public Condition<Agent>
+class PatrolCondition: public Condition<Agent<Cell>>
 {
-    bool OnTest(Agent* owner) override;
+    bool OnTest(Agent<Cell>* owner) override;
 
 };
-class PatrolTransition: public Transition<Agent>
+class PatrolTransition: public Transition<Agent<Cell>>
 {
 
 };
-class PatrolState: public Action<Agent>
+class PatrolState: public Action<Agent<Cell>>
 {
 public:
-    void OnStart(Agent* pOwner) override;
-    void OnUpdate(Agent* pOwner) override;
-    void OnEnd(Agent* pOwner) override;
+    void OnStart(Agent<Cell>* pOwner) override;
+    void OnUpdate(Agent<Cell>* pOwner) override;
+    void OnEnd(Agent<Cell>* pOwner) override;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-class DirectCondition: public Condition<Agent>
+class DirectCondition: public Condition<Agent<Cell>>
 {
-    bool OnTest(Agent* owner) override;
+    bool OnTest(Agent<Cell>* owner) override;
 
 };
-class DirectTransition: public Transition<Agent>
+class DirectTransition: public Transition<Agent<Cell>>
 {
 
 };
-class DirectState: public Action<Agent>
+class DirectState: public Action<Agent<Cell>>
 {
-    void OnStart(Agent* pOwner) override;
-    void OnUpdate(Agent* pOwner) override;
-    void OnEnd(Agent* pOwner) override;
+    void OnStart(Agent<Cell>* pOwner) override;
+    void OnUpdate(Agent<Cell>* pOwner) override;
+    void OnEnd(Agent<Cell>* pOwner) override;
 };
 
 
@@ -45,18 +45,18 @@ class DirectState: public Action<Agent>
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-class AttackCondition: public Condition<Agent>
+class AttackCondition: public Condition<Agent<Cell>>
 {
-    bool OnTest(Agent* owner) override;
+    bool OnTest(Agent<Cell>* owner) override;
 
 };
-class AttackTransition: public Transition<Agent>
+class AttackTransition: public Transition<Agent<Cell>>
 {
 
 };
-class AttackState: public Action<Agent>
+class AttackState: public Action<Agent<Cell>>
 {
-    void OnStart(Agent* pOwner) override;
-    void OnUpdate(Agent* pOwner) override;
-    void OnEnd(Agent* pOwner) override;
+    void OnStart(Agent<Cell>* pOwner) override;
+    void OnUpdate(Agent<Cell>* pOwner) override;
+    void OnEnd(Agent<Cell>* pOwner) override;
 };

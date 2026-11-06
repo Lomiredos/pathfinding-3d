@@ -5,7 +5,7 @@
 #include "../pf-grid/Agent.h"
 #include"../pf-grid/AgentManager.h"
 
-#include <Vector>
+#include <vector>
 
 #include <deque>
 
@@ -45,10 +45,10 @@ class SampleScene : public Scene
     DummyEntity* m_player;
 
     //Non complet, à ne pas utiliser de suite
-    AgentManager* m_agentManager = new AgentManager();
+    //AgentManager* m_agentManager = new AgentManager();
 
-    Agent* m_agent = new Agent();
-    StateMachine<Agent>* m_stateMachineA = new StateMachine<Agent>(m_agent, 3);
+    Agent<Cell>* m_agent = new Agent<Cell>();
+    StateMachine<Agent<Cell>>* m_stateMachineA = new StateMachine<Agent<Cell>>(m_agent, 3);
 
     float m_cellHeight;
     float m_cellWidth;
