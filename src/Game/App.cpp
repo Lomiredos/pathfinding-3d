@@ -154,7 +154,7 @@ void App::OnStart()
     m_font.Create(16);
 
     m_enemy = new Enemy;
-    m_enemy->CreateEnemy();
+    m_enemy->CreateEnemy(m_cellSize);
 
     int spawn = findSpawnIndex(10, 10);
 
@@ -215,6 +215,16 @@ void App::OnUpdate()
     {
         m_score++;
         placeTreat();
+    }
+
+    for (int i = 0; i < m_grid.map.size(); i++)
+    {
+        if (m_grid.map[i].from != nullptr)
+        {
+            m_grid.map[i].data->entity->visible = false;
+
+        }
+
     }
 }
 
