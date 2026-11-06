@@ -101,5 +101,6 @@ public:
 
     std::deque<V2> GetPathList() { return m_pathList; }
     std::deque<Node<C>*> GetStepList() { return m_stepList; }
+    void AddStep(Node<C>* _step) { m_stepList.push_front(_step); }
 };
 

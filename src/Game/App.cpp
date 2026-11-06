@@ -153,6 +153,9 @@ void App::OnStart()
 
     m_font.Create(16);
 
+    m_enemy = new Enemy;
+    m_enemy->CreateEnemy();
+
     int spawn = findSpawnIndex(10, 10);
 
     m_grid.setMaxHeight(0.5f);
@@ -206,6 +209,7 @@ void App::OnUpdate()
         m_player->changeDir(m_player->currentIndex());
 
     m_player->update(cpuTime.delta);
+    m_enemy->Update();
 
     if (m_player->currentIndex() == m_treatIndex)
     {

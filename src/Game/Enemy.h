@@ -10,8 +10,9 @@ struct cpu_mesh;
 class Enemy
 {
     int m_stateCount = 3;
+    float m_speed = 1.f;
 
-    cpu_mesh* m_mesh;
+    cpu_mesh m_mesh;
     cpu_entity* m_entity;
 
     Agent<GCell>* m_agent;

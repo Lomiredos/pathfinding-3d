@@ -24,6 +24,7 @@ public:
     Grid<GCell>* GetGrid() { return &m_grid; }
 
     static void MyPixelShader(cpu_ps_io& io);
+    
 
 private:
     void createGrid();
@@ -66,4 +67,7 @@ private:
     float m_camDist = 20.f;
     float m_camHeight = 15.f;
     int m_rStickDir = 0;
+
+
+    friend class Enemy;
 };
