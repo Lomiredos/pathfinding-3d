@@ -27,6 +27,9 @@ void Enemy::CreateEnemy(float cellSize)
     directState->CreateTransition(2)->AddCondition<DirectCondition>();
     directState->CreateTransition(0)->AddCondition<DirectCondition>();
     attackState->CreateTransition(0)->AddCondition<AttackCondition>();
+
+    GeneratePatrolPath();
+
 }
 
 
@@ -36,14 +39,21 @@ void Enemy::GeneratePatrolPath()
     srand(time(NULL));
 
 
-    //m_agent->AddStep(&grid->map[App::GetInstance().m_player->currentIndex()]);
-
-
     for (int i = 0; i < 5;)
     {
         float r = (rand() / (grid->size * grid->size)) + 1;
+        GCell* node = grid->map[r].data;
 
-        if (grid->map[r].data->isWalkable);
+        if (node->col <= 0)
+            continue;
+        if (node->col >= grid->size)
+            continue;
+        if (node->row <= 0)
+            continue;
+        if (node->row >= grid->size)
+            continue;
+
+        if (node->isWalkable);
         {
             m_agent->AddStep(&grid->map[r]);
             i++;
@@ -56,7 +66,6 @@ void Enemy::Update()
 
     float dt = cpuTime.GetInstance().delta;
 
-    GeneratePatrolPath();
 
     GetPath();
 

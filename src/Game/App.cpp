@@ -216,22 +216,13 @@ void App::OnUpdate()
         m_score++;
         placeTreat();
     }
-
-    for (int i = 0; i < m_grid.map.size(); i++)
-    {
-        if (m_grid.map[i].from != nullptr)
-        {
-            m_grid.map[i].data->entity->visible = false;
-
-        }
-
-    }
 }
 
 void App::OnExit()
 {
 
     delete(m_player);
+    delete(m_enemy);
    
     // YOUR CODE HERE
 }
