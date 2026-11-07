@@ -2,6 +2,7 @@
 #include "pch.h"
 
 #include <utility>
+#include <random>
 
 App::App()
 {
@@ -23,7 +24,8 @@ App::~App()
 
 void App::createGrid() {
 
-    for (int i = 0; i < m_grid.size; i++) {
+    for (int i = 0; i < m_grid.size; i++)
+    {
         for (int j = 0; j < m_grid.size; j++)
         {
             cpu_entity* e = cpuEngine.CreateEntity();
@@ -32,8 +34,17 @@ void App::createGrid() {
             e->transform.sca.y = m_grid.map[i + j * m_grid.size].data->height;
             e->transform.sca.z = m_cellSize;
             e->transform.SetPosition(i * m_cellSize, e->transform.sca.y / 2, j * m_cellSize);
-
+            e->pMaterial = &m_vertMaterial;
             m_grid.map[i + j * m_grid.size].data->entity = e;
+            if (m_grid.map[i + j * m_grid.size].data->height <= 0.1f) {
+                cpu_entity* t = cpuEngine.CreateEntity();
+                t->pMesh = &m_treatMesh;
+                t->transform.SetPosition(i * m_cellSize, 0.5f, j * m_cellSize);
+
+                Treat tr{ i + j * m_grid.size , t };
+
+                m_treats.push_back(tr);
+            }
         }
     }
 }
@@ -62,6 +73,14 @@ void App::updateCamera(float _dt)
     if (m_camT >= 1.f)
         return;
 
+    // les controles basculent une fois au start
+    if (m_camT <= 0.f)
+    {
+        m_camVel = 0.f;
+        int side = (int)lroundf(m_camTo / XM_PIDIV2); // l'int le plus proche
+        m_camSide = (side % 4 + 4) % 4;               // ba le signe gros
+    }
+
     m_camT = std::min(m_camT + _dt / m_camDuration, 1.f);
 
     // hxx les solution de l'equation
@@ -79,13 +98,6 @@ void App::updateCamera(float _dt)
 
     placeCamera(m_camAngle);
 
-    // les controles basculent une fois la cam arrivee
-    if (m_camT >= 1.f)
-    {
-        m_camVel = 0.f;
-        int side = (int)lroundf(m_camTo / XM_PIDIV2); // l'int le plus proche
-        m_camSide = (side % 4 + 4) % 4;               // ba le signe gros
-    }
 }
 
 Direction App::toCameraDir(Direction _d) const
@@ -125,26 +137,25 @@ int App::findSpawnIndex(int _col, int _row) const
     return best;
 }
 
-void App::placeTreat()
-{
-    int index = rand() % (m_grid.size * m_grid.size);
-
-    if (m_grid.map[index].data->height != 0 || index == m_player->currentIndex())
-    {
-        do
-        {
-            index = findSpawnIndex(index % m_grid.size, index / m_grid.size);
-        } while (m_grid.map[index].data->height != 0 || index == m_player->currentIndex());
-    }
-
-    m_treatIndex = index;
-    int col = m_treatIndex % m_grid.size;
-    int row = m_treatIndex / m_grid.size;
-    m_treat->transform.pos = {col * m_cellSize, 0.5f, row * m_cellSize};
+void App::ResetGame() {
+    
 }
 
 void App::OnStart()
 {
+
+
+    m_vertTexture.Load("../../res/Game/vert.png");
+    m_vertMaterial.pTexture = &m_vertTexture;
+
+    m_bleuTexture.Load("../../res/Game/bleu.png");
+    m_bleuMaterial.pTexture = &m_bleuTexture;
+
+
+    m_light.dir = { 0., 1., 1. };
+    m_light.ambient = 0.5f;
+
+    cpuDevice.SetLight(&m_light);
     m_cube.CreateCube(0.5f, CPU_WHITE);
     m_sphere.CreateSphere(0.5f, 5, 5, CPU_RED);
 
@@ -161,6 +172,7 @@ void App::OnStart()
     }
 
     int spawn = findSpawnIndex(10, 10);
+    m_treatMesh.CreateSphere(0.25f, 5, 5, CPU_ORANGE);
 
     m_grid.setMaxHeight(0.5f);
     m_grid.connectAll(spawn);
@@ -170,13 +182,56 @@ void App::OnStart()
     int spawnRow = spawn / m_grid.size;
     m_player = new Player(&m_sphere, &m_grid, m_cellSize, spawnCol * m_cellSize, spawnRow * m_cellSize);
 
-    m_treatMesh.CreateSphere(0.25f, 5, 5, CPU_ORANGE);
-    m_treat = cpuEngine.CreateEntity();
-    m_treat->pMesh = &m_treatMesh;
-    placeTreat();
+}
+
+void App::updateGrid() {
+    float dt = cpuTime.delta;
+
+    for (size_t i = 0; i < m_grid.size * m_grid.size; i++) {
+        m_grid.map[i].data->update(dt);
+    }
+}
+
+int App::toIndex(int row, int col) const {
+    return row * m_grid.size + col;
+}
+
+void App::getNextLayerDestruction() {
+    const int side = m_destroyCount;
+    if (side <= 0) return;                      
+
+    const int first = (m_grid.size - side) / 2; 
+    const int last = first + side - 1;         
+
+
+    for (int c = first; c <= last; c++) {
+        m_indexToMakeFall.push_back(toIndex(first, c));
+        if (last != first)                     
+            m_indexToMakeFall.push_back(toIndex(last, c));
+    }
+
+    for (int r = first + 1; r < last; r++) {
+        m_indexToMakeFall.push_back(toIndex(r, first));
+        m_indexToMakeFall.push_back(toIndex(r, last));
+    }
+
+    m_destroyCount -= 2;
+}
+
+int App::findTreatAt(int _index) {
+
+    for (size_t i = 0; i < m_treats.size(); i++) {
+        if (m_treats[i].index == _index)
+            return i;
+    }
+    return -1;
 }
 void App::OnUpdate()
 {
+
+    updateGrid();
+    
+
     cpu_input& input = cpuInput.GetInstance();
 
     XMFLOAT2 Lstick = input.xi.GetLeftStick();
@@ -199,9 +254,12 @@ void App::OnUpdate()
         m_player->setLastDir(toCameraDir(Direction::Right));
     }
 
-    int rDir = Rstick.x > 0.5f ? 1 : Rstick.x < -0.5f ? -1
-                                                      : 0;
+    if (input.IsBackPressed()) {
+        m_treats.clear();
+    }
+ 
 
+    int rDir = Rstick.x > 0.5f ? 1 : Rstick.x < -0.5f ? -1 : 0;
     bool canRotate = !isCameraRotating() || rDir == m_camRotDir;
     if (canRotate && rDir != 0 && rDir != m_rStickDir)
         rotateCamera(rDir);
@@ -209,30 +267,63 @@ void App::OnUpdate()
 
     updateCamera(cpuTime.delta);
 
+
+    m_light.dir = cpuEngine.GetCamera()->transform.dir;
+
     if (!m_player->isMoving())
         m_player->changeDir(m_player->currentIndex());
 
     m_player->update(cpuTime.delta);
 
-    for (int i = 0; i < m_enemies.size(); i++) {
-        m_enemies[i]->Update();
+
+    if (m_treats.empty() && m_gameMode == GameType::Normal) {
+        m_gameMode = GameType::Run;
+        m_exitIndex = findSpawnIndex(m_grid.size / 2, m_grid.size / 2);
+        m_grid.map[m_exitIndex].data->entity->pMaterial = &m_bleuMaterial;
+        m_destroyCount = m_grid.size;
+        getNextLayerDestruction();
     }
+
+    if (m_gameMode == GameType::Run && m_player->currentIndex() == m_exitIndex) {
+        ResetGame();
+    }
+
+    if (m_gameMode == GameType::Run && m_grid.map[m_player->currentIndex()].data->entity->transform.pos.y + m_grid.map[m_player->currentIndex()].data->height / 2 > m_grid.maxHeight) {
+        Lose();
+    }
+
+    if (m_gameMode == GameType::Run && m_indexToMakeFall.empty() == false) {
+        if (m_wallFallTimer >= m_wallFallInter) {
+            m_wallFallTimer -= m_wallFallInter;
+            int index = rand() % m_indexToMakeFall.size();
+            m_grid.map[m_indexToMakeFall[index]].data->vel = { 0.f, -7.f, 0.f };
+            m_indexToMakeFall.erase(m_indexToMakeFall.begin() + index);
+        }
+        else {
+            m_wallFallTimer += cpuTime.delta;
+        }
+    }
+    else {
+        getNextLayerDestruction();
+    }
+
+
+
+    int index = findTreatAt(m_player->currentIndex());
+    if (index != -1) {
+        cpuEngine.Release(m_treats[index].entity);
+        m_treats.erase(m_treats.begin() + index);
 
     if (m_player->currentIndex() == m_treatIndex)
     {
         m_score++;
-        placeTreat();
+    }
+    for (int i = 0; i < m_enemies.size(); i++) {
+        m_enemies[i]->Update();
     }
 
-    //for (int i = 0; i < m_grid.map.size(); i++)
-    //{
-    //    if (m_enemy->GetStepList())
-    //    {
-    //        m_grid.map[i].data->entity->visible = false;
 
-    //    }
 
-    //}
 }
 
 void App::OnExit()
