@@ -10,7 +10,7 @@ class EnemyManager
 private:
     struct Tuning
     {
-        int count = 1;
+        int count = 5;
         float radius = 0.5f;
     };
 

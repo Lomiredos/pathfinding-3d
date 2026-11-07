@@ -10,9 +10,6 @@ void Enemy::CreateEnemy(float cellSize)
 
     m_entity = cpuEngine.CreateEntity();
 
-    m_entity->transform.pos.x = 1.f;
-    m_entity->transform.pos.y = 0.5f;
-    m_entity->transform.pos.z = 1.f;
     m_entity->pMesh = &m_mesh;
 
     m_agent = new Agent<GCell>();
@@ -29,6 +26,10 @@ void Enemy::CreateEnemy(float cellSize)
     attackState->CreateTransition(0)->AddCondition<AttackCondition>();
 
     GeneratePatrolPath();
+    m_entity->transform.pos.x = m_agent->GetStepList().front()->data->col * m_cellSize;
+    m_entity->transform.pos.y = 0.5f;
+    m_entity->transform.pos.z = m_agent->GetStepList().front()->data->row * m_cellSize;
+
 
 }
 
@@ -38,10 +39,8 @@ void Enemy::GeneratePatrolPath()
     Grid<GCell>* grid = App::GetInstance().GetGrid();
     srand(time(NULL));
 
-
-    for (int i = 0; i < 5;)
-    {
-        float r = (rand() % (grid->size * grid->size)) + 1;
+    for (int i = 0; i < 5;) {
+        int r = 1 + (rand() % (grid->size * grid->size )) ;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)
@@ -53,8 +52,11 @@ void Enemy::GeneratePatrolPath()
         if (node->row >= grid->size)
             continue;
 
-        if (node->isWalkable)
-        {
+        if (node->height == 0) {
+            for (int i = 0; i < m_agent->GetStepList().size(); i++) {
+                if (m_agent->GetStepList()[i] == &grid->map[r])
+                    break;
+            }
             m_agent->AddStep(&grid->map[r]);
             i++;
         }
@@ -63,9 +65,7 @@ void Enemy::GeneratePatrolPath()
 
 void Enemy::Update()
 {
-
     float dt = cpuTime.GetInstance().delta;
-
 
     GetPath();
 
@@ -79,8 +79,7 @@ void Enemy::Update()
         float dist = std::sqrt((direction.x * direction.x) + (direction.y * direction.y));
         float step = m_speed * dt;
 
-        if (dist <= step || dist <= 0.1f) {
-            m_entity->transform.SetPosition(target.x, 0.5f, target.y);
+        if (dist <= step && dist <= 0.1f) {
             m_agent->PopFront();
             return;
         }
@@ -97,16 +96,29 @@ void Enemy::GetPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();
 
+    if (m_agent->m_patrol) {
+        if (m_agent->GetStepList().empty() == false) {
+            if (m_agent->GetPathList().empty() == false) {
+
+                //V2 stepCord = { m_agent->GetStepList().back()->data->col, m_agent->GetStepList().back()->data->row };
+                //V2 pathCord = { m_agent->GetPathList().back().x, m_agent->GetPathList().back().y };
+
+                //if (stepCord.x == pathCord.x && stepCord.y == pathCord.y)
+                //    m_agent->InvertStepList();
+            }
+        }
+    }
+
     if (m_agent->GetPathList().empty()) {
+
 
         auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
             {
                 return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
             };
 
-        int col = (int)std::lround(m_entity->transform.pos.x / m_cellSize);
-        int row = (int)std::lround(m_entity->transform.pos.z / m_cellSize);
-
+        int col = m_entity->transform.pos.x / m_cellSize;
+        int row = m_entity->transform.pos.z / m_cellSize;
 
         Node<GCell>* cell = &grid->map[col + row * grid->size];
 
