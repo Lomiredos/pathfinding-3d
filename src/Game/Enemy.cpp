@@ -41,7 +41,7 @@ void Enemy::GeneratePatrolPath()
 
     for (int i = 0; i < 5;)
     {
-        float r = (rand() / (grid->size * grid->size)) + 1;
+        float r = 1 + (rand() % (grid->size * grid->size )) ;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)
@@ -81,8 +81,8 @@ void Enemy::Update()
         float dist = std::sqrt((direction.x * direction.x) + (direction.y * direction.y));
         float step = m_speed * dt;
 
-        if (dist <= step || dist <= 0.1f) {
-            m_entity->transform.SetPosition(target.x, 0.5f, target.y);
+        if (dist <= step && dist <= 0.1f) {
+            //m_entity->transform.SetPosition(target.x, 0.5f, target.y);
             m_agent->PopFront();
             return;
         }
