@@ -53,8 +53,7 @@ void Enemy::GeneratePatrolPath()
         if (node->row >= grid->size)
             continue;
 
-        if (node->isWalkable);
-        {
+        if (node->isWalkable) {
             m_agent->AddStep(&grid->map[r]);
             i++;
         }
@@ -65,7 +64,6 @@ void Enemy::Update()
 {
 
     float dt = cpuTime.GetInstance().delta;
-
 
     GetPath();
 
@@ -104,8 +102,8 @@ void Enemy::GetPath()
                 return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
             };
 
-        int col = (int)std::lround(m_entity->transform.pos.x / m_cellSize);
-        int row = (int)std::lround(m_entity->transform.pos.z / m_cellSize);
+        int col = m_entity->transform.pos.x / m_cellSize;
+        int row = m_entity->transform.pos.z / m_cellSize;
 
 
         Node<GCell>* cell = &grid->map[col + row * grid->size];
