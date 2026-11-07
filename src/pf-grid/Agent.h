@@ -73,13 +73,13 @@ public:
     }
 
     template<typename CostFn>
-    void RecalculPath(Node<C>* _start, Node<C>* _end, CostFn _cost, Grid<C>* _grid, int _mapSize, bool _erase)
+    void RecalculPath(Node<C>* _start, Node<C>* _end, CostFn _cost, Grid<C>* _grid, int _mapSize, bool _erase, const bool _addStep = false)
     {
         m_pathList.clear();
         if (_erase)
             m_stepList.clear();
-
-        m_stepList.push_front(_end);
+        if(_addStep)
+            m_stepList.push_front(_end);
 
         for (size_t i = 0; i < m_stepList.size() - 1; i++)
         {

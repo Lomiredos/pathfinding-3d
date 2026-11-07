@@ -216,6 +216,16 @@ void App::OnUpdate()
         m_score++;
         placeTreat();
     }
+
+    //for (int i = 0; i < m_grid.map.size(); i++)
+    //{
+    //    if (m_enemy->GetStepList())
+    //    {
+    //        m_grid.map[i].data->entity->visible = false;
+
+    //    }
+
+    //}
 }
 
 void App::OnExit()

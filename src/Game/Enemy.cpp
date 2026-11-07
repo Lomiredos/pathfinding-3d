@@ -53,7 +53,11 @@ void Enemy::GeneratePatrolPath()
         if (node->row >= grid->size)
             continue;
 
-        if (node->isWalkable) {
+        if (node->height == 0) {
+            for (int i = 0; i < m_agent->GetStepList().size(); i++) {
+                if (m_agent->GetStepList()[i] == &grid->map[r])
+                    break;
+            }
             m_agent->AddStep(&grid->map[r]);
             i++;
         }
@@ -95,7 +99,21 @@ void Enemy::GetPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();
 
+    if (m_agent->m_patrol) {
+        if (m_agent->GetStepList().empty() == false) {
+            if (m_agent->GetPathList().empty() == false) {
+
+                //V2 stepCord = { m_agent->GetStepList().back()->data->col, m_agent->GetStepList().back()->data->row };
+                //V2 pathCord = { m_agent->GetPathList().back().x, m_agent->GetPathList().back().y };
+
+                //if (stepCord.x == pathCord.x && stepCord.y == pathCord.y)
+                //    m_agent->InvertStepList();
+            }
+        }
+    }
+
     if (m_agent->GetPathList().empty()) {
+
 
         auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
             {
@@ -104,7 +122,6 @@ void Enemy::GetPath()
 
         int col = m_entity->transform.pos.x / m_cellSize;
         int row = m_entity->transform.pos.z / m_cellSize;
-
 
         Node<GCell>* cell = &grid->map[col + row * grid->size];
 
