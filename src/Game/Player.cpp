@@ -3,6 +3,11 @@
 
 #include <cmath>
 
+bool Player::canStep(int _from, int _to) const
+{
+    return fabs(m_grid->map[_from].data->top() - m_grid->map[_to].data->top()) < m_grid->maxHeight;
+}
+
 bool Player::tryDir(int _index, Direction _d)
 {
     XMFLOAT3 dir;
@@ -32,13 +37,15 @@ bool Player::tryDir(int _index, Direction _d)
     }
 
     bool inside = col >= 0 && col < m_grid->size && row >= 0 && row < m_grid->size;
-    if (!inside || !m_grid->CanCross(_index, col + row * m_grid->size))
+    if (!inside || !canStep(_index, col + row * m_grid->size))
         return false;
 
     m_entity->transform.LookTo(dir);
     m_target = {col * m_cellSize, row * m_cellSize};
+    m_fromIndex = _index;
+    m_toIndex = col + row * m_grid->size;
     m_dir = _d;
-    m_speed = 5.f;
+    m_speed = m_tuning.speed;
     return true;
 }
 
@@ -49,6 +56,7 @@ void Player::changeDir(int _index)
     if (tryDir(_index, m_dir))
         return;
     m_speed = 0.f;
+    m_fromIndex = m_toIndex = _index;
 }
 
 int Player::currentIndex() const
@@ -80,6 +88,31 @@ void Player::update(float _dt)
         step -= dist;
         changeDir(currentIndex());
     }
+
+    updateHeight();
+}
+
+void Player::updateHeight()
+{
+    XMFLOAT3& p = m_entity->transform.pos;
+    float dx = m_target.x - p.x;
+    float dz = m_target.y - p.z;
+    float t = 1.f - sqrtf(dx * dx + dz * dz) / m_cellSize;
+    t = t < 0.f ? 0.f : t > 1.f ? 1.f : t;
+
+    float from = m_grid->map[m_fromIndex].data->top();
+    float to = m_grid->map[m_toIndex].data->top();
+    p.y = from + (to - from) * t + m_tuning.radius;
+}
+
+void Player::reset(float _x, float _z)
+{
+    m_entity->transform.pos = { _x, m_tuning.radius, _z };
+    m_target = { _x, _z };
+    m_speed = 0.f;
+    m_dir = Direction::Count;
+    m_lastInput = Direction::Count;
+    m_fromIndex = m_toIndex = currentIndex();
 }
 
 void Player::setLastDir(Direction _d) {
