@@ -22,7 +22,7 @@ private:
 
 public:
     void spawn(const Level& _level);
-    void update(const Level& _level);
+    void update(Level& _level, const XMFLOAT3 _playerPos);
     void clear();
     void respawn(const Level& _level);
 };

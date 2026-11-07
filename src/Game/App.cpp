@@ -16,6 +16,8 @@ App::~App()
 
 void App::OnStart()
 {
+    srand(time(NULL));
+
     m_assets.load();
     m_font.Create(16);
     cpuEngine.GetParticleData()->Create(m_tuning.particleCapacity);
@@ -44,7 +46,7 @@ void App::OnUpdate()
 {
     float dt = cpuTime.delta;
     m_level.update(dt);
-    m_enemies.update(m_level);
+    m_enemies.update(m_level, m_player->GetPosition());
 
     switch (m_state)
     {

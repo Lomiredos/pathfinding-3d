@@ -26,21 +26,19 @@ void Enemy::CreateEnemy(float cellSize)
     attackState->CreateTransition(0)->AddCondition<AttackCondition>();
 
     GeneratePatrolPath();
+
     m_entity->transform.pos.x = m_agent->GetStepList().front()->data->col * m_cellSize;
     m_entity->transform.pos.y = 0.5f;
     m_entity->transform.pos.z = m_agent->GetStepList().front()->data->row * m_cellSize;
-
-
 }
 
 
 void Enemy::GeneratePatrolPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();
-    srand(time(NULL));
 
     for (int i = 0; i < 5;) {
-        int r = 1 + (rand() % (grid->size * grid->size )) ;
+        int r = rand() % (grid->size * grid->size) ;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)
