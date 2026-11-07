@@ -39,7 +39,7 @@ public:
     
 
 private:
-    void Lose();
+    void Lose() {};
     void updateGrid();
     int toIndex(int row, int col) const;
     void getNextLayerDestruction();

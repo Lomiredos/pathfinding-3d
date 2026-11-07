@@ -164,7 +164,7 @@ void App::OnStart()
 
     m_font.Create(16);
 
-    for (int i = 0; i <= 5; i++) {
+    for (int i = 0; i < 5; i++) {
         Enemy* enemy = new Enemy;
         enemy->CreateEnemy(m_cellSize);
 
@@ -307,22 +307,20 @@ void App::OnUpdate()
         getNextLayerDestruction();
     }
 
-
-
     int index = findTreatAt(m_player->currentIndex());
     if (index != -1) {
         cpuEngine.Release(m_treats[index].entity);
         m_treats.erase(m_treats.begin() + index);
 
-    if (m_player->currentIndex() == m_treatIndex)
-    {
-        m_score++;
-    }
-    for (int i = 0; i < m_enemies.size(); i++) {
-        m_enemies[i]->Update();
-    }
+        if (m_player->currentIndex() == index)
+        {
+            m_score++;
+        }
 
-
+    }
+        for (int i = 0; i < m_enemies.size(); i++) {
+            m_enemies[i]->Update();
+        }
 
 }
 
