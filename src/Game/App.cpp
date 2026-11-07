@@ -33,7 +33,8 @@ void App::OnStart()
 
     XMFLOAT3 spawnPos = m_level.indexToWorld(spawn);
     m_player = new Player(&m_assets.sphere, m_level.grid(), m_level.cellSize(), spawnPos.x, spawnPos.z);
-    m_transition.init(m_player, &m_level, &m_camera, &m_treats);
+    m_enemies.spawn(m_level);
+    m_transition.init(m_player, &m_level, &m_camera, &m_treats, &m_enemies);
 
     m_camera.setTarget(m_level.center());
     m_camera.place();
@@ -43,6 +44,7 @@ void App::OnUpdate()
 {
     float dt = cpuTime.delta;
     m_level.update(dt);
+    m_enemies.update(m_level);
 
     switch (m_state)
     {
@@ -65,6 +67,7 @@ void App::OnUpdate()
 
 void App::OnExit()
 {
+    m_enemies.clear();
     delete m_player;
 }
 
@@ -163,6 +166,7 @@ void App::restart()
 
     int spawn = m_level.rebuild();
     m_treats.spawnOnFloor(m_level);
+    m_enemies.respawn(m_level);
     spawnPlayerAt(spawn);
 
     m_camera.shake().stop();

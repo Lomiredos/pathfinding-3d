@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCamera.h"
+#include "EnemyManager.h"
 #include "Level.h"
 #include "Player.h"
 #include "TreatField.h"
@@ -36,6 +37,7 @@ private:
     Level* m_level = nullptr;
     GameCamera* m_camera = nullptr;
     TreatField* m_treats = nullptr;
+    EnemyManager* m_enemies = nullptr;
 
     Phase m_phase = Phase::Rise;
     float m_timer = 0.f;
@@ -53,7 +55,7 @@ private:
     void land();
 
 public:
-    void init(Player* _player, Level* _level, GameCamera* _camera, TreatField* _treats);
+    void init(Player* _player, Level* _level, GameCamera* _camera, TreatField* _treats, EnemyManager* _enemies);
 
     void start();
     bool update(float _dt);

@@ -24,12 +24,13 @@ namespace
     }
 }
 
-void LevelTransition::init(Player* _player, Level* _level, GameCamera* _camera, TreatField* _treats)
+void LevelTransition::init(Player* _player, Level* _level, GameCamera* _camera, TreatField* _treats, EnemyManager* _enemies)
 {
     m_player = _player;
     m_level = _level;
     m_camera = _camera;
     m_treats = _treats;
+    m_enemies = _enemies;
 }
 
 void LevelTransition::start()
@@ -105,6 +106,7 @@ void LevelTransition::swapLevel()
     m_treats->clear();
     int spawn = m_level->rebuild();
     m_treats->spawnOnFloor(*m_level);
+    m_enemies->respawn(*m_level);
 
     XMFLOAT3 spawnPos = m_level->indexToWorld(spawn);
     m_pos = { spawnPos.x, m_tuning.depth, spawnPos.z };

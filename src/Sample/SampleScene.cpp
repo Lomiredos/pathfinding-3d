@@ -10,10 +10,18 @@
 #include <SDL3/SDL_keycode.h>
 #include <cmath>
 
+#include "AgentStates.h"
+
+
+
 void SampleScene::fillWall() {
     for (size_t i = 0; i < m_grid.size; i++) {
         for (size_t j = 0; j < m_grid.size; j++) {
             const Cell* cell = m_grid.map[j + i * m_grid.size].data;
+            if (cell->isWalkable == false) {
+                Vector2f center = Vector2f(j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2);
+                Debug::DrawRectangle(center, {m_cellWidth, m_cellHeight}, Color::Red, true);
+            }
             Vector2f center = Vector2f(j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2);
             Debug::DrawRectangle(center, {m_cellWidth, m_cellHeight}, Color::Red, true);
             
@@ -67,15 +75,24 @@ void SampleScene::DrawTarget()
 
 void SampleScene::SetUpActionMap()
 {
-    m_actionMap.bind(Action::SelectCase,        {{ee::input::MouseButton::Right, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::GoAtCase,          {{ee::input::MouseButton::Left, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::FinishTravel,      {{SDLK_SPACE, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::ToggleDebugMode,   {{SDLK_V, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::ChangeDebugInfo,   {{SDLK_C, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::AddHeight,         {{SDLK_P, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::RemoveHeight,      {{SDLK_M, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Action::AddHeight,         {{SDLK_KP_PLUS, ee::input::TriggerState::Released}});  // pave num
-    m_actionMap.bind(Action::RemoveHeight,      {{SDLK_KP_MINUS, ee::input::TriggerState::Released}}); // same
+    m_actionMap.bind(Control::SelectCase, {{ee::input::MouseButton::Right, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Control::GoAtCase, {{ee::input::MouseButton::Left, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Control::FinishTravel, {{SDLK_SPACE, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Control::ToggleDebugMode, {{SDLK_V, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Control::ChangeDebugInfo, {{SDLK_C, ee::input::TriggerState::Released}});
+    //m_actionMap.bind(Control::StartSwitchWall, {{SDLK_W, ee::input::TriggerState::Down}});
+    //m_actionMap.bind(Control::SwitchWall, {{SDLK_W, ee::input::TriggerState::Held}});
+    m_actionMap.bind(Control::AddHeight, {{SDLK_P, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Control::RemoveHeight, {{SDLK_M, ee::input::TriggerState::Released}});
+    m_actionMap.bind(Control::AddHeight, {{SDLK_KP_PLUS, ee::input::TriggerState::Released}});     // pave num
+    m_actionMap.bind(Control::RemoveHeight, {{SDLK_KP_MINUS, ee::input::TriggerState::Released}}); // same
+}
+
+void SampleScene::SetUpStateMachine()
+{
+    
+
+
 }
       
 int SampleScene::getGridIndex(const Vector2f& _Pos)
@@ -94,18 +111,28 @@ void SampleScene::OnInitialize()
     int WindowHeight = GetWindowHeight();
     int WindowWidth = GetWindowWidth();
 
+    //m_grid.SetDiags(false);
     m_cellHeight = (float)WindowHeight / m_grid.size;
     m_cellWidth = (float)WindowWidth / m_grid.size;
 
     m_player = CreateEntity<DummyEntity>(m_cellHeight / 2, Color::Blue);
     m_player->SetPosition({m_cellWidth * 2, m_cellHeight * 2});
 
+    PatrolState* patrolState = new PatrolState();
+    DirectState* directState = new DirectState();
+    AttackState* attackState = new AttackState();
+
+    patrolState->CreateTransition(1)->AddCondition<PatrolCondition>();
+    directState->CreateTransition(2)->AddCondition<DirectCondition>();
+    directState->CreateTransition(0)->AddCondition<DirectCondition>();
+    attackState->CreateTransition(0)->AddCondition<AttackCondition>();
+
     SetUpActionMap();
 }
 
 void SampleScene::CheckAllAction(const Vector2f& _mousePos)
 {
-    if (m_actionMap.isActive(Action::SelectCase))
+    if (m_actionMap.isActive(Control::SelectCase))
     {
         Node<Cell>* newNode = &m_grid.map[getGridIndex(_mousePos)];
         if (m_selectedNode == newNode)
@@ -114,7 +141,7 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
             m_selectedNode = newNode;
     }
 
-    if (m_actionMap.isActive(Action::GoAtCase))
+    if (m_actionMap.isActive(Control::GoAtCase))
     {
         if (m_selectedNode == nullptr)
         {
@@ -125,24 +152,48 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
             GoTo(m_selectedNode);
     }
 
-    if (m_actionMap.isActive(Action::FinishTravel))
-    {
-        if (m_positions.empty() == false)
-            FinishTravel();
-    }
+    //if (m_actionMap.isActive(Action::FinishTravel))
+    //{
+    //    if (m_positions.empty() == false)
+    //        FinishTravel();
+    //}
 
-    if (m_actionMap.isActive(Action::ToggleDebugMode))
+    if (m_actionMap.isActive(Control::ToggleDebugMode))
     {
         m_debugMode = !m_debugMode;
     }
 
-    if (m_actionMap.isActive(Action::ChangeDebugInfo))
+    if (m_actionMap.isActive(Control::ChangeDebugInfo))
     {
 
         m_debuginfo = (DebugInfo)(((int)m_debuginfo + 1) % (int)(DebugInfo::Count)); // sexy nan ?
     }
 
-    if (m_actionMap.isActive(Action::AddHeight))
+    //if (m_actionMap.isActive(Control::StartSwitchWall))
+    //{
+    //    if (m_selectedNode)
+    //        m_selectState = m_selectedNode->data->isWalkable;
+    //    else
+    //    {
+    //        int index = getGridIndex(_mousePos);
+    //        m_selectState = !m_grid.map[index].data->isWalkable;
+    //    }
+    //}
+
+    //if (m_actionMap.isActive(Control::SwitchWall))
+    //{
+    //    if (m_selectedNode)
+    //    {
+    //        m_grid.Switch(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size, m_selectState);
+    //    }
+    //    else
+    //    {
+    //        int index = getGridIndex(_mousePos);
+    //        m_grid.Switch(index, m_selectState);
+    //    }
+    //}
+
+    if (m_actionMap.isActive(Control::AddHeight))
     {
         if (m_selectedNode)
         {
@@ -154,7 +205,7 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
         }
     }
 
-    if (m_actionMap.isActive(Action::RemoveHeight))
+    if (m_actionMap.isActive(Control::RemoveHeight))
     {
         if (m_selectedNode)
         {
@@ -170,39 +221,24 @@ void SampleScene::CheckAllAction(const Vector2f& _mousePos)
 
 void SampleScene::GoTo(Node<Cell>* _node)
 {
+    //int playerPos = getGridIndex(m_player->GetPosition());
 
-    int playerPos = getGridIndex(m_player->GetPosition());
+    //m_grid.ResetGrid();
 
-    m_grid.ResetGrid();
+    //auto heightComp = [](const Node<Cell>* _a, const Node<Cell>* _b)
+    //{
+    //    return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
+    //};
 
-    auto heightComp = [](const Node<Cell>* _a, const Node<Cell>* _b)
-    {
-        return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
-    };
-
-    Node<Cell>* end = pf::GetPathV2(&m_grid.map[playerPos], _node, heightComp);
-
-    if (end->from != nullptr)
-    {
-
-        m_positions.clear();
-        while (end->from != nullptr)
-        {
-            Vector2f pos;
-            pos.x = end->data->col * m_cellWidth + m_cellWidth / 2;
-            pos.y = end->data->row * m_cellHeight + m_cellHeight / 2;
-            m_positions.push_front(pos);
-            end = end->from;
-        }
-    }
+    //m_agent->RecalculPath(&m_grid.map[playerPos], _node, heightComp, &m_grid, m_grid.size, false);
 }
 
-void SampleScene::FinishTravel()
-{
-
-    m_player->SetPosition(m_positions.back());
-    m_positions.clear();
-}
+//void SampleScene::FinishTravel()
+//{
+//    m_player
+//    m_player->SetPosition(m_agent->GetPathList().back());
+//    m_positions.clear();
+//}
 
 void SampleScene::OnUpdate()
 {
@@ -212,17 +248,22 @@ void SampleScene::OnUpdate()
     Vector2f mousePos = input->GetMousePosition();
 
     CheckAllAction(mousePos);
-    if (m_positions.empty() == false) {
 
-        m_player->GoTo({ m_positions[0].x, m_positions[0].y}, 100.f);
-        float dist = Vector2f::DistanceSqr(m_player->GetPosition(), { m_positions[0].x, m_positions[0].y });
-        if (dist < 0.001f) {
-            m_positions.pop_front();
-        }
+    if (m_agent->GetPathList().empty() == false) {
 
-        for (Vector2f p : m_positions) {
-            Debug::DrawCircle(p, m_cellWidth / 5, Color::Red, true);
+        V2 vec = m_agent->GetPathList().front();
+        Vector2f target{ vec.x * m_cellWidth + m_cellWidth * 0.5f, vec.y * m_cellHeight + m_cellHeight * 0.5f};
+        float dist = Vector2f::DistanceSqr(m_player->GetPosition(), target);
+        if (dist < 0.1f) {
+            m_agent->PopFront();
         }
+        m_player->GoTo(target, 100.f);
+
+    }
+    for (const V2& ele : m_agent->GetPathList())
+    {
+        Vector2f target{ ele.x * m_cellWidth + m_cellWidth * 0.5f, ele.y * m_cellHeight + m_cellHeight * 0.5f };
+        Debug::DrawCircle(target, m_cellWidth * 0.4f, Color::Red, true);
     }
 
     if (m_debugMode) {

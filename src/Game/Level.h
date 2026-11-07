@@ -40,6 +40,7 @@ public:
 
     GCell& cell(int _index) { return *m_grid.map[_index].data; }
     const GCell& cell(int _index) const { return *m_grid.map[_index].data; }
+    Grid<GCell>* grid() { return &m_grid; }
     const Grid<GCell>* grid() const { return &m_grid; }
     int size() const { return m_grid.size; }
     int cellCount() const { return m_grid.size * m_grid.size; }

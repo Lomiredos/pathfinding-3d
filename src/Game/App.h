@@ -1,5 +1,6 @@
 #pragma once
 
+#include "EnemyManager.h"
 #include "ExitPortal.h"
 #include "GameAssets.h"
 #include "GameCamera.h"
@@ -30,6 +31,8 @@ public:
     void OnUpdate();
     void OnExit();
     void OnRender(int pass);
+
+    Grid<GCell>* GetGrid() { return m_level.grid(); }
 
     static void MyPixelShader(cpu_ps_io& io);
 
@@ -74,6 +77,7 @@ private:
     GameCamera m_camera;
     GameInput m_input;
     LevelTransition m_transition;
+    EnemyManager m_enemies;
     Player* m_player = nullptr;
 
     cpu_font m_font;
