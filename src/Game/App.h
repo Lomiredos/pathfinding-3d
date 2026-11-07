@@ -40,7 +40,8 @@ private:
     inline static App* s_pApp = nullptr;
     Grid<GCell> m_grid{ 20 };
 
-    Enemy* m_enemy;
+    std::vector<Enemy*> m_enemies;
+    //Enemy* m_enemy;
 
     float m_cellSize = 1.f;
     cpu_mesh m_cube;

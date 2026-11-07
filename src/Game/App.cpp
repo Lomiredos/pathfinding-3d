@@ -153,8 +153,12 @@ void App::OnStart()
 
     m_font.Create(16);
 
-    m_enemy = new Enemy;
-    m_enemy->CreateEnemy(m_cellSize);
+    for (int i = 0; i <= 5; i++) {
+        Enemy* enemy = new Enemy;
+        enemy->CreateEnemy(m_cellSize);
+
+        m_enemies.push_back(enemy);
+    }
 
     int spawn = findSpawnIndex(10, 10);
 
@@ -209,7 +213,10 @@ void App::OnUpdate()
         m_player->changeDir(m_player->currentIndex());
 
     m_player->update(cpuTime.delta);
-    m_enemy->Update();
+
+    for (int i = 0; i < m_enemies.size(); i++) {
+        m_enemies[i]->Update();
+    }
 
     if (m_player->currentIndex() == m_treatIndex)
     {
@@ -232,7 +239,7 @@ void App::OnExit()
 {
 
     delete(m_player);
-    delete(m_enemy);
+    //delete(m_enemy);
    
     // YOUR CODE HERE
 }

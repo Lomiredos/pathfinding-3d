@@ -10,9 +10,6 @@ void Enemy::CreateEnemy(float cellSize)
 
     m_entity = cpuEngine.CreateEntity();
 
-    m_entity->transform.pos.x = 1.f;
-    m_entity->transform.pos.y = 0.5f;
-    m_entity->transform.pos.z = 1.f;
     m_entity->pMesh = &m_mesh;
 
     m_agent = new Agent<GCell>();
@@ -29,6 +26,10 @@ void Enemy::CreateEnemy(float cellSize)
     attackState->CreateTransition(0)->AddCondition<AttackCondition>();
 
     GeneratePatrolPath();
+    m_entity->transform.pos.x = m_agent->GetStepList().front()->data->col * m_cellSize;
+    m_entity->transform.pos.y = 0.5f;
+    m_entity->transform.pos.z = m_agent->GetStepList().front()->data->row * m_cellSize;
+
 
 }
 
@@ -38,10 +39,8 @@ void Enemy::GeneratePatrolPath()
     Grid<GCell>* grid = App::GetInstance().GetGrid();
     srand(time(NULL));
 
-
-    for (int i = 0; i < 5;)
-    {
-        float r = 1 + (rand() % (grid->size * grid->size )) ;
+    for (int i = 0; i < 5;) {
+        int r = 1 + (rand() % (grid->size * grid->size )) ;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)
@@ -66,7 +65,6 @@ void Enemy::GeneratePatrolPath()
 
 void Enemy::Update()
 {
-
     float dt = cpuTime.GetInstance().delta;
 
     GetPath();
@@ -82,7 +80,6 @@ void Enemy::Update()
         float step = m_speed * dt;
 
         if (dist <= step && dist <= 0.1f) {
-            //m_entity->transform.SetPosition(target.x, 0.5f, target.y);
             m_agent->PopFront();
             return;
         }
