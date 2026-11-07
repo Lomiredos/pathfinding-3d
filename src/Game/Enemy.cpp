@@ -41,7 +41,7 @@ void Enemy::GeneratePatrolPath()
 
     for (int i = 0; i < 5;)
     {
-        float r = (rand() / (grid->size * grid->size)) + 1;
+        float r = (rand() % (grid->size * grid->size)) + 1;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)
@@ -53,7 +53,7 @@ void Enemy::GeneratePatrolPath()
         if (node->row >= grid->size)
             continue;
 
-        if (node->isWalkable);
+        if (node->isWalkable)
         {
             m_agent->AddStep(&grid->map[r]);
             i++;
