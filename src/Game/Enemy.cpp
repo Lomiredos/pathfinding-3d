@@ -90,6 +90,23 @@ void Enemy::Update()
     }
 }
 
+void Enemy::Target(Node<GCell>* _target)
+{
+    Grid<GCell>* grid = App::GetInstance().GetGrid();
+
+    auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
+        {
+            return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
+        };
+
+    int col = m_entity->transform.pos.x / m_cellSize;
+    int row = m_entity->transform.pos.z / m_cellSize;
+
+    Node<GCell>* cell = &grid->map[col + row * grid->size];
+
+    m_agent->RecalculPath(cell, _target, heightComp, grid, grid->size, true, true);
+}
+
 void Enemy::GetPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();

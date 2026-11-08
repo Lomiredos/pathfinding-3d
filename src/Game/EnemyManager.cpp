@@ -20,12 +20,22 @@ void EnemyManager::update(Level& _level, const XMFLOAT3 _playerPos)
         XMFLOAT3 enemyPos = enemy->GetEntity()->transform.pos;
         XMFLOAT2 vect = { _playerPos.x - enemyPos.x, _playerPos.z - enemyPos.z };
 
+        if (_level.grid() != nullptr) {
 
-        //VCTOR OUT OF RANGE    FIX--------------------------------------------------
-        Node<GCell>* cell =  &_level.grid()->map[_playerPos.x + _playerPos.y *_level.size()];
-        Node<GCell>* enemycell = &_level.grid()->map[enemyPos.x + enemyPos.y * _level.size()];
+            Node<GCell>* cell =  &_level.grid()->map[_playerPos.x + _playerPos.y *_level.size()];
+            Node<GCell>* enemycell = &_level.grid()->map[enemyPos.x + enemyPos.y * _level.size()];
 
-        pf::GetPath(cell, enemycell);
+            Node<GCell>* end = pf::GetPath(cell, enemycell);
+            for (int i = 0; i <= enemy->GetSpotDist();i++)
+            {
+                if (end->from != nullptr)
+                {
+                    end = end->from;
+                    continue;
+                }
+                enemy->Target(cell);
+            }
+        }
 
         enemy->Update();
         followGround(*enemy, _level);

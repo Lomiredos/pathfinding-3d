@@ -27,6 +27,8 @@ public:
     void GeneratePatrolPath();
     void Update();
 
+    void Target(Node<GCell>* _target);
+
     int GetSpotDist() { return m_spotDist; };
     void GetPath();
     cpu_entity* GetEntity() { return m_entity; }
