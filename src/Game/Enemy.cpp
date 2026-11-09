@@ -104,28 +104,27 @@ void Enemy::Target(Node<GCell>* _target)
 
     Node<GCell>* cell = &grid->map[col + row * grid->size];
 
-    m_agent->RecalculPath(cell, _target, heightComp, grid, grid->size, true, true);
+    m_agent->SetTarget(_target);
+    m_agent->SetPatrol(false);
+    m_agent->RecalculPath(cell, _target, heightComp, grid, grid->size, false);
+}
+
+void Enemy::BackToPatrol()
+{
+    m_agent->SetTarget(nullptr);
+    m_agent->SetPatrol(true);
 }
 
 void Enemy::GetPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();
 
-    if (m_agent->m_patrol) {
-        if (m_agent->GetStepList().empty() == false) {
-            if (m_agent->GetPathList().empty() == false) {
-
-                //V2 stepCord = { m_agent->GetStepList().back()->data->col, m_agent->GetStepList().back()->data->row };
-                //V2 pathCord = { m_agent->GetPathList().back().x, m_agent->GetPathList().back().y };
-
-                //if (stepCord.x == pathCord.x && stepCord.y == pathCord.y)
-                //    m_agent->InvertStepList();
-            }
-        }
-    }
 
     if (m_agent->GetPathList().empty()) {
 
+        if (m_agent->m_patrol == false) {
+        
+        }
 
         auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
             {

@@ -28,6 +28,7 @@ public:
     void Update();
 
     void Target(Node<GCell>* _target);
+    void BackToPatrol();
 
     int GetSpotDist() { return m_spotDist; };
     void GetPath();
