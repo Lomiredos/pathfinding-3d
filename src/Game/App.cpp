@@ -29,6 +29,7 @@ void App::OnStart()
     m_level.init(&m_assets);
     m_treats.init(&m_assets);
     m_exit.init(&m_assets);
+    m_enemies.init(&m_assets);
 
     int spawn = m_level.build();
     m_treats.spawnOnFloor(m_level);
@@ -46,7 +47,7 @@ void App::OnUpdate()
 {
     float dt = cpuTime.delta;
     m_level.update(dt);
-    m_enemies.update(m_level, m_player->GetPosition());
+    m_enemies.update(m_level, *m_player);
 
     switch (m_state)
     {
@@ -101,14 +102,21 @@ void App::updateCollect(float _dt)
         cam->fov = 1.0f;
     if (input.vi.IsKeyPressed('M'))
         cam->fov = 0.1f;
+    if (input.vi.IsKeyPressed('V'))
+        m_enemies.toggleVision();
 
     if (m_player->isDashing() || m_player->isStun()) 
         m_camera.shake().update(_dt);
 
-    if (m_player->haveCrash()) 
+    if (m_player->haveCrash())
+    {
         m_camera.shake().setAmplitude(0.6f, 1.8f);
+        m_enemies.hearNoise(m_level, m_player->GetPosition());
+    }
     
-    if (m_treats.isEmpty())
+    if (isCaught())
+        enterCaught();
+    else if (m_treats.isEmpty())
         enterEscape();
 }
 
@@ -120,13 +128,18 @@ void App::updateEscape(float _dt)
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
 
-    if (m_player->haveCrash()) 
+    if (m_player->haveCrash())
+    {
         m_camera.shake().setAmplitude(0.6f, 1.8f);
+        m_enemies.hearNoise(m_level, m_player->GetPosition());
+    }
 
     if (hasReachedExit())
         enterTransition();
     else if (hasFallenIntoVoid())
         enterLost();
+    else if (isCaught())
+        enterCaught();
 }
 
 void App::updateLost(float _dt)
@@ -163,6 +176,12 @@ void App::enterLost()
     m_state = GameState::Lost;
     m_lostTimer = 0.f;
     m_player->setLastDir(Direction::Count);
+}
+
+void App::enterCaught()
+{
+    m_camera.shake().setAmplitude(0.6f, 1.8f);
+    enterLost();
 }
 
 void App::enterTransition()
@@ -237,6 +256,11 @@ bool App::hasReachedExit() const
 bool App::hasFallenIntoVoid() const
 {
     return m_player->GetHeight() < m_tuning.voidHeight;
+}
+
+bool App::isCaught() const
+{
+    return m_enemies.touches(m_player->GetPosition());
 }
 
 void App::spawnPlayerAt(int _index)

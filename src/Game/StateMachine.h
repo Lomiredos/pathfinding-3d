@@ -1,11 +1,7 @@
 #pragma once
+#include <type_traits>
 #include <vector>
 #include "Action.h"
-
-class A
-{
-    int i;
-};
 
 template<typename T>
 class StateMachine
@@ -16,9 +12,11 @@ class StateMachine
     T* mOwner;
 
 public:
-    StateMachine(int i) {};
     StateMachine(T* owner, int stateCount);
     ~StateMachine();
+
+    StateMachine(const StateMachine&) = delete;
+    StateMachine& operator=(const StateMachine&) = delete;
 
     void Update();
     void SetState(int state);

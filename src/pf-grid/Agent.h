@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <deque>
 #include <vector>
 #include <Cell.h>
@@ -23,7 +24,7 @@ private:
     };
 
     std::deque<Node<C>*> m_stepList;
-    Node<C>* m_target;
+    Node<C>* m_target = nullptr;
 
 
     std::deque<V2> m_pathList;
@@ -51,26 +52,25 @@ public:
 
     void InvertStepList()
     {
-        std::deque<Node<C>*> result;
-
-        for (int i = 0; i < m_stepList.size(); i++)
-        {
-            result.push_back(m_stepList.front());
-        }
-        m_stepList = result;
+        std::reverse(m_stepList.begin(), m_stepList.end());
     }
 
     void PopFront()
     {
+        if (m_pathList.empty())
+            return;
+
         V2 ele = m_pathList.front();
         m_pathList.pop_front();
+
+        if (m_patrol || m_target != nullptr || m_stepList.empty())
+            return;
+
         if (ele.x != m_stepList.back()->data->col)
             return;
         if (ele.y != m_stepList.back()->data->row)
             return;
 
-        if (m_patrol)
-            return;
         m_stepList.pop_back();
     }
 
@@ -92,7 +92,10 @@ public:
         if(_addStep)
             m_stepList.push_front(_end);
 
-        for (size_t i = 0; i < m_stepList.size() - 1; i++) {
+        if (m_stepList.empty())
+            return;
+
+        for (size_t i = 0; i + 1 < m_stepList.size(); i++) {
             _grid->ResetGrid();
             Node<C>* end = pf::GetPathV2(m_stepList[i + 1], m_stepList[i], _cost);
 
@@ -110,8 +113,8 @@ public:
     void SetPatrol(bool patrol) { m_patrol = patrol; }
     void SetTarget(Node<C>* _target) { m_target = _target; }
 
-    std::deque<V2> GetPathList() { return m_pathList; }
-    std::deque<Node<C>*> GetStepList() { return m_stepList; }
+    const std::deque<V2>& GetPathList() const { return m_pathList; }
+    const std::deque<Node<C>*>& GetStepList() const { return m_stepList; }
     void AddStep(Node<C>* _step) { m_stepList.push_front(_step); }
 };
 

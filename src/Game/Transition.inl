@@ -5,10 +5,17 @@
 #include "Condition.h"
 
 template<typename T>
+Transition<T>::~Transition()
+{
+    for (Condition<T>* pCondition : mConditions)
+        delete pCondition;
+}
+
+template<typename T>
 template<typename U>
 U* Transition<T>::AddCondition(bool expected)
 {
-    static_assert(std::is_base_of<Condition<T>, U>::value, "T must be derived from Condition");
+    static_assert(std::is_base_of<Condition<T>, U>::value, "U must derive from Condition<T>");
 
     U* pCondition = new U();
 

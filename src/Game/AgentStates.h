@@ -1,63 +1,72 @@
 #pragma once
 #include "StateMachine.h"
-#include "../pf-grid/Agent.h"
-#include "GCell.h"
+#include "Transition.h"
+#include "Condition.h"
 
+class Enemy;
 
-class PatrolCondition: public Condition<Agent<GCell>>
-{
-    bool OnTest(Agent<GCell>* owner) override;
-
-};
-class PatrolTransition: public Transition<Agent<GCell>>
-{
-
-};
-class PatrolState: public Action<Agent<GCell>>
+class PlayerSpottedCondition : public Condition<Enemy>
 {
 public:
-    void OnStart(Agent<GCell>* pOwner) override;
-    void OnUpdate(Agent<GCell>* pOwner) override;
-    void OnEnd(Agent<GCell>* pOwner) override;
+    bool OnTest(Enemy* owner) override;
+};
+
+class PlayerLostCondition : public Condition<Enemy>
+{
+public:
+    bool OnTest(Enemy* owner) override;
+};
+
+class NoiseHeardCondition : public Condition<Enemy>
+{
+public:
+    bool OnTest(Enemy* owner) override;
+};
+
+class SearchDoneCondition : public Condition<Enemy>
+{
+public:
+    bool OnTest(Enemy* owner) override;
+};
+
+class PlayerInRangeCondition : public Condition<Enemy>
+{
+public:
+    bool OnTest(Enemy* owner) override;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-class DirectCondition: public Condition<Agent<GCell>>
+class PatrolState : public Action<Enemy>
 {
-    bool OnTest(Agent<GCell>* owner) override;
-
-};
-class DirectTransition: public Transition<Agent<GCell>>
-{
-
-};
-class DirectState: public Action<Agent<GCell>>
-{
-    void OnStart(Agent<GCell>* pOwner) override;
-    void OnUpdate(Agent<GCell>* pOwner) override;
-    void OnEnd(Agent<GCell>* pOwner) override;
+protected:
+    void OnStart(Enemy* pOwner) override;
+    void OnUpdate(Enemy* pOwner) override;
+    void OnEnd(Enemy* pOwner) override;
 };
 
-
-///////////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////
-
-class AttackCondition: public Condition<Agent<GCell>>
+class DirectState : public Action<Enemy>
 {
-    bool OnTest(Agent<GCell>* owner) override;
-
+protected:
+    void OnStart(Enemy* pOwner) override;
+    void OnUpdate(Enemy* pOwner) override;
+    void OnEnd(Enemy* pOwner) override;
 };
-class AttackTransition: public Transition<Agent<GCell>>
-{
 
-};
-class AttackState: public Action<Agent<GCell>>
+class InvestigateState : public Action<Enemy>
 {
-    void OnStart(Agent<GCell>* pOwner) override;
-    void OnUpdate(Agent<GCell>* pOwner) override;
-    void OnEnd(Agent<GCell>* pOwner) override;
+protected:
+    void OnStart(Enemy* pOwner) override;
+    void OnUpdate(Enemy* pOwner) override;
+    void OnEnd(Enemy* pOwner) override;
+};
+
+class AttackState : public Action<Enemy>
+{
+protected:
+    void OnStart(Enemy* pOwner) override;
+    void OnUpdate(Enemy* pOwner) override;
+    void OnEnd(Enemy* pOwner) override;
 };

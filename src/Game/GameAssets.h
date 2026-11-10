@@ -6,6 +6,9 @@ struct GameAssets
     cpu_mesh sphere;
     cpu_mesh treat;
     cpu_mesh ring;
+    cpu_mesh alert;
+    cpu_mesh question;
+    cpu_mesh anger;
 
     cpu_texture groundTexture;
     cpu_texture exitTexture;
@@ -15,4 +18,9 @@ struct GameAssets
     cpu_material ringMaterial;
 
     void load();
+
+private:
+    void buildAlert();
+    void buildQuestion();
+    void buildAnger();
 };

@@ -1,5 +1,5 @@
 #pragma once
-
+#include <vector>
 
 template<typename T>
 class Transition;
@@ -13,7 +13,7 @@ private:
     int Update(T* pOwner);
 
 public:
-    ~Action();
+    virtual ~Action();
 
     Transition<T>* CreateTransition(int state);
 

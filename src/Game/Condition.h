@@ -9,6 +9,8 @@ class Condition
     bool Test(T* owner);
 
 public:
+    virtual ~Condition() = default;
+
     bool expected = true;
 
     virtual bool OnTest(T* owner) = 0;

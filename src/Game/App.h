@@ -54,6 +54,8 @@ private:
     void collectTreat();
     bool hasReachedExit() const;
     bool hasFallenIntoVoid() const;
+    bool isCaught() const;
+    void enterCaught();
     void spawnPlayerAt(int _index);
     void drawHud();
 
