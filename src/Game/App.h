@@ -10,9 +10,11 @@
 #include "LevelTransition.h"
 #include "Player.h"
 #include "TreatField.h"
+#include "UI.h"
 
 enum class GameState
 {
+    Start,
     Collect,
     Escape,
     Lost,
@@ -37,6 +39,7 @@ public:
     static void MyPixelShader(cpu_ps_io& io);
 
 private:
+    void updateStart(float _dt);
     void updateCollect(float _dt);
     void updateEscape(float _dt);
     void updateLost(float _dt);
@@ -47,6 +50,7 @@ private:
     void enterTransition();
     void restart();
 
+    void handleUiInput();
     void handlePlayerInput();
     void handleCameraInput();
     void handleCheatInput();
@@ -76,6 +80,7 @@ private:
     ExitPortal m_exit;
     GameCamera m_camera;
     GameInput m_input;
+    Ui m_Ui;
     LevelTransition m_transition;
     EnemyManager m_enemies;
     Player* m_player = nullptr;

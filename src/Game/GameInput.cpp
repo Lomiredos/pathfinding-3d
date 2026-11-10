@@ -18,14 +18,23 @@ Direction GameInput::readDirection() const
     return dir;
 }
 
-bool GameInput::wantToDash()
+bool GameInput::isActionPressed() const
+{
+    cpu_input& input = cpuInput.GetInstance();
+    if (input.IsActionPressed() || input.xi.IsButtonPressed(CPU_XINPUT_A))
+        return true;
+
+    return false;
+}
+
+bool GameInput::wantToDash() const
 {
     cpu_input& input = cpuInput.GetInstance();
 
     return input.xi.IsButtonPressed(CPU_XINPUT_B) || input.xi.IsButton(CPU_XINPUT_B);
 }
 
-int GameInput::readCameraRotation()
+int GameInput::readCameraRotation() 
 {
     XMFLOAT2 stick = cpuInput.GetInstance().xi.GetRightStick();
     int current = stick.x > m_tuning.rotateDeadZone ? 1 : stick.x < -m_tuning.rotateDeadZone ? -1 : 0;

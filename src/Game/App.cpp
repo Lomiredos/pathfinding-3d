@@ -50,6 +50,9 @@ void App::OnUpdate()
 
     switch (m_state)
     {
+    case GameState::Start:
+        updateStart(dt);
+        break;
     case GameState::Collect:
         updateCollect(dt);
         break;
@@ -84,6 +87,10 @@ void App::OnRender(int pass)
 void App::MyPixelShader(cpu_ps_io& io)
 {
     io.color = io.p.color;
+}
+
+void App::updateStart(float _dt)
+{
 }
 
 void App::updateCollect(float _dt)
@@ -190,6 +197,16 @@ void App::restart()
     m_score = 0;
     m_levelNumber = 1;
     m_state = GameState::Collect;
+}
+
+void App::handleUiInput()
+{
+    if (m_input.isActionPressed())
+    {
+
+
+    }
+
 }
 
 void App::handlePlayerInput()
