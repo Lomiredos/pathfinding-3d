@@ -10,7 +10,7 @@ class EnemyManager
 private:
     struct Tuning
     {
-        int count = 5;
+        int count = 3;
         float radius = 0.5f;
     };
 
@@ -22,7 +22,7 @@ private:
 
 public:
     void spawn(const Level& _level);
-    void update(const Level& _level);
+    void update(Level& _level, const XMFLOAT3 _playerPos);
     void clear();
     void respawn(const Level& _level);
 };

@@ -26,21 +26,19 @@ void Enemy::CreateEnemy(float cellSize)
     attackState->CreateTransition(0)->AddCondition<AttackCondition>();
 
     GeneratePatrolPath();
+
     m_entity->transform.pos.x = m_agent->GetStepList().front()->data->col * m_cellSize;
     m_entity->transform.pos.y = 0.5f;
     m_entity->transform.pos.z = m_agent->GetStepList().front()->data->row * m_cellSize;
-
-
 }
 
 
 void Enemy::GeneratePatrolPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();
-    srand(time(NULL));
 
     for (int i = 0; i < 5;) {
-        int r = (rand() % (grid->size * grid->size )) ;
+        int r = rand() % (grid->size * grid->size) ;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)
@@ -92,25 +90,41 @@ void Enemy::Update()
     }
 }
 
+void Enemy::Target(Node<GCell>* _target)
+{
+    Grid<GCell>* grid = App::GetInstance().GetGrid();
+
+    auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
+        {
+            return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
+        };
+
+    int col = m_entity->transform.pos.x / m_cellSize;
+    int row = m_entity->transform.pos.z / m_cellSize;
+
+    Node<GCell>* cell = &grid->map[col + row * grid->size];
+
+    m_agent->SetTarget(_target);
+    m_agent->SetPatrol(false);
+    m_agent->RecalculPath(cell, _target, heightComp, grid, grid->size, false);
+}
+
+void Enemy::BackToPatrol()
+{
+    m_agent->SetTarget(nullptr);
+    m_agent->SetPatrol(true);
+}
+
 void Enemy::GetPath()
 {
     Grid<GCell>* grid = App::GetInstance().GetGrid();
 
-    if (m_agent->m_patrol) {
-        if (m_agent->GetStepList().empty() == false) {
-            if (m_agent->GetPathList().empty() == false) {
-
-                //V2 stepCord = { m_agent->GetStepList().back()->data->col, m_agent->GetStepList().back()->data->row };
-                //V2 pathCord = { m_agent->GetPathList().back().x, m_agent->GetPathList().back().y };
-
-                //if (stepCord.x == pathCord.x && stepCord.y == pathCord.y)
-                //    m_agent->InvertStepList();
-            }
-        }
-    }
 
     if (m_agent->GetPathList().empty()) {
 
+        if (m_agent->m_patrol == false) {
+        
+        }
 
         auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
             {

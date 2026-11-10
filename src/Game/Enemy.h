@@ -11,13 +11,12 @@ class Enemy
 {
     int m_stateCount = 3;
     float m_speed = 3.5f;
-    float m_cellSize;
+    int m_spotDist = 4;
 
+    float m_cellSize;
 
     cpu_mesh m_mesh;
     cpu_entity* m_entity;
-
-
 
     Agent<GCell>* m_agent;
     StateMachine<Agent<GCell>>* m_stateMachine;
@@ -28,10 +27,14 @@ public:
     void GeneratePatrolPath();
     void Update();
 
+    void Target(Node<GCell>* _target);
+    void BackToPatrol();
 
+    int GetSpotDist() { return m_spotDist; };
     void GetPath();
-    void Delete();
-
     cpu_entity* GetEntity() { return m_entity; }
+
+
+    void Delete();
 };
 

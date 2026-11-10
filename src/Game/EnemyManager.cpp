@@ -13,10 +13,36 @@ void EnemyManager::spawn(const Level& _level)
     }
 }
 
-void EnemyManager::update(const Level& _level)
+void EnemyManager::update(Level& _level, const XMFLOAT3 _playerPos)
 {
-    for (Enemy* enemy : m_enemies)
-    {
+    for (Enemy* enemy : m_enemies) {
+        XMFLOAT3 enemyPos = enemy->GetEntity()->transform.pos;
+
+        if (_level.grid() == nullptr)
+            return;
+
+        Node<GCell>* cell =  &_level.grid()->map[_playerPos.x + _playerPos.z *_level.size()];
+        Node<GCell>* enemycell = &_level.grid()->map[enemyPos.x + enemyPos.z * _level.size()];
+        Node<GCell>* end = pf::GetPath(cell, enemycell);
+
+        for (int i = 0; i < enemy->GetSpotDist();i++) {
+            if (end->data->height > cell->data->height) {
+                enemy->BackToPatrol();
+                enemy->Update();
+                followGround(*enemy, _level);
+                return;
+            }
+            if (end->from != nullptr) {
+                end = end->from;
+                continue;
+            }
+            enemy->Target(cell);
+            enemy->Update();
+            followGround(*enemy, _level);
+            return;
+        }
+
+        enemy->BackToPatrol();
         enemy->Update();
         followGround(*enemy, _level);
     }
