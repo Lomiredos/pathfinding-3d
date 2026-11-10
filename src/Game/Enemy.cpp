@@ -40,7 +40,7 @@ void Enemy::GeneratePatrolPath()
     srand(time(NULL));
 
     for (int i = 0; i < 5;) {
-        int r = 1 + (rand() % (grid->size * grid->size )) ;
+        int r = (rand() % (grid->size * grid->size )) ;
         GCell* node = grid->map[r].data;
 
         if (node->col <= 0)

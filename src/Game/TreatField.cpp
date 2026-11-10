@@ -1,5 +1,12 @@
 #include "pch.h"
 #include "TreatField.h"
+#include <random>
+
+void TreatField::init(GameAssets* _assets)
+{
+    m_assets = _assets; 
+    srand(time(NULL));
+}
 
 void TreatField::spawnOnFloor(const Level& _level)
 {
@@ -7,6 +14,9 @@ void TreatField::spawnOnFloor(const Level& _level)
     {
         if (_level.cell(i).height > m_tuning.floorThreshold)
             continue;
+
+        float magic = rand() % 100;
+        if (magic / 100.f > m_tuning.treatSpawnChance) continue;
 
         XMFLOAT3 pos = _level.indexToWorld(i);
         cpu_entity* e = cpuEngine.CreateEntity();

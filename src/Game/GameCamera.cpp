@@ -1,11 +1,23 @@
 #include "pch.h"
 #include "GameCamera.h"
 
-void GameCamera::update(float _dt)
+void GameCamera::exitUpdate(float _dt)
 {
     m_orbit.update(_dt);
     place();
 }
+
+void GameCamera::gameUpdate(float _dt, const XMFLOAT3& _playerPos)
+{
+    cpu_camera* cam = cpuEngine.GetCamera();
+    cam->transform.pos.z = _playerPos.z - 10;
+    cam->transform.pos.y = _playerPos.y + 10;
+    cam->transform.pos.x = _playerPos.x;
+
+    cam->transform.LookAt(_playerPos.x, _playerPos.y, _playerPos.z);
+}
+
+
 
 void GameCamera::place()
 {
@@ -29,4 +41,11 @@ Direction GameCamera::toCameraDir(Direction _d) const
 XMFLOAT3 GameCamera::forward() const
 {
     return cpuEngine.GetCamera()->transform.dir;
+}
+
+void GameCamera::setDashing(bool _dashing)
+{
+
+    cpu_camera* cam = cpuEngine.GetCamera();
+    cam->fov = _dashing ? m_tuning.dashFOV : m_tuning.baseFOV;
 }

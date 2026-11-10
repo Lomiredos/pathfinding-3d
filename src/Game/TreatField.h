@@ -19,6 +19,7 @@ private:
     {
         float floorThreshold = 0.1f;
         float hoverHeight = 0.5f;
+        float treatSpawnChance = 0.5f;
     };
 
     Tuning m_tuning;
@@ -29,7 +30,7 @@ private:
     int find(int _index) const;
 
 public:
-    void init(GameAssets* _assets) { m_assets = _assets; }
+    void init(GameAssets* _assets);
 
     void spawnOnFloor(const Level& _level);
     bool collectAt(int _index);

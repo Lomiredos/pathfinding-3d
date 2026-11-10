@@ -17,6 +17,7 @@ private:
 
 public:
     Direction readDirection() const;
+    bool wantToDash();
     int readCameraRotation();
     bool isClearTreatsPressed() const;
 };

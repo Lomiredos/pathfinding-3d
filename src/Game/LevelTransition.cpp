@@ -54,7 +54,7 @@ bool LevelTransition::update(float _dt)
     if (!finished)
         m_player->setPosition(m_pos);
 
-    m_camera->update(_dt);
+    m_camera->exitUpdate(_dt);
     return finished;
 }
 

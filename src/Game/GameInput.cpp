@@ -18,6 +18,13 @@ Direction GameInput::readDirection() const
     return dir;
 }
 
+bool GameInput::wantToDash()
+{
+    cpu_input& input = cpuInput.GetInstance();
+
+    return input.xi.IsButtonPressed(CPU_XINPUT_B) || input.xi.IsButton(CPU_XINPUT_B);
+}
+
 int GameInput::readCameraRotation()
 {
     XMFLOAT2 stick = cpuInput.GetInstance().xi.GetRightStick();

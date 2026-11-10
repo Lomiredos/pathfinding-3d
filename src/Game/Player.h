@@ -20,6 +20,10 @@ private:
     {
         float speed = 5.f;
         float radius = 0.5f;
+        int dashPower = 3;
+        float dashCounter = 0.f;
+        float dashInter = 2.f;
+        float stunTimer = 0.f;
     };
 
     Tuning m_tuning;
@@ -37,6 +41,8 @@ private:
 
     int m_fromIndex;
     int m_toIndex;
+
+    bool m_justCrash = false;
 
     bool canStep(int _from, int _to) const;
     void updateHeight();
@@ -56,25 +62,22 @@ public:
     ~Player() = default;
 
     bool tryDir(int _index, Direction _d);
-
     void changeDir(int _index);
+    void setLastDir(Direction _d);
+    void dash();
 
     void update(float _dt);
-
-    void setLastDir(Direction _d);
+    bool isMoving() const { return m_speed > 0.f; }
+    bool isDashing() const { return m_speed > m_tuning.speed; }
+    bool haveCrash() const { return m_justCrash; }
+    bool isStun() const { return m_tuning.stunTimer > 0.f; }
 
     void reset(float _x, float _z);
-
-    bool isMoving() const { return m_speed > 0.f; }
-
     int currentIndex() const;
 
     void setPosition(const XMFLOAT3& _p) { m_entity->transform.pos = _p; }
-
     XMFLOAT3 GetPosition() const { return m_entity->transform.pos; }
-
-    float GetHeight() const { return m_entity->transform.pos.y; }
-
     XMFLOAT2 GetWorldPos() { return { m_entity->transform.pos.x, m_entity->transform.pos.z }; }
 
+    float GetHeight() const { return m_entity->transform.pos.y; }   
 };

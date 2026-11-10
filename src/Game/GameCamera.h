@@ -11,6 +11,8 @@ private:
     {
         float distance = 20.f;
         float height = 15.f;
+        float baseFOV = 0.7f;
+        float dashFOV = 1000.f;
     };
 
     Tuning m_tuning;
@@ -20,7 +22,8 @@ private:
     XMFLOAT3 m_target{ 0.f, 0.f, 0.f };
 
 public:
-    void update(float _dt);
+    void exitUpdate(float _dt);
+    void gameUpdate(float _dt, const XMFLOAT3& _playerPos);
     void place();
 
     void setTarget(const XMFLOAT3& _target) { m_target = _target; }
@@ -31,4 +34,6 @@ public:
 
     Direction toCameraDir(Direction _d) const;
     XMFLOAT3 forward() const;
+
+    void setDashing(bool _state);
 };

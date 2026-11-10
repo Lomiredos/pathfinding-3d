@@ -87,12 +87,25 @@ void App::MyPixelShader(cpu_ps_io& io)
 void App::updateCollect(float _dt)
 {
     handlePlayerInput();
-    handleCameraInput();
     handleCheatInput();
-    m_camera.update(_dt);
+    m_camera.gameUpdate(_dt, m_player->GetPosition());
     movePlayer(_dt);
     collectTreat();
 
+
+    cpu_input& input = cpuInput.GetInstance();
+    cpu_camera* cam = cpuEngine.GetCamera();
+    if (input.vi.IsKeyPressed('P'))
+        cam->fov = 1.0f;
+    if (input.vi.IsKeyPressed('M'))
+        cam->fov = 0.1f;
+
+    if (m_player->isDashing() || m_player->isStun()) 
+        m_camera.shake().update(_dt);
+
+    if (m_player->haveCrash()) 
+        m_camera.shake().setAmplitude(0.6f, 1.8f);
+    
     if (m_treats.isEmpty())
         enterEscape();
 }
@@ -100,12 +113,13 @@ void App::updateCollect(float _dt)
 void App::updateEscape(float _dt)
 {
     handlePlayerInput();
-    handleCameraInput();
     m_camera.shake().update(_dt);
-    m_camera.update(_dt);
     movePlayer(_dt);
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
+
+    if (m_player->haveCrash()) 
+        m_camera.shake().setAmplitude(0.6f, 1.8f);
 
     if (hasReachedExit())
         enterTransition();
@@ -115,9 +129,8 @@ void App::updateEscape(float _dt)
 
 void App::updateLost(float _dt)
 {
-    handleCameraInput();
     m_camera.shake().update(_dt);
-    m_camera.update(_dt);
+    m_camera.gameUpdate(_dt, m_player->GetPosition());
     movePlayer(_dt);
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
@@ -182,6 +195,8 @@ void App::handlePlayerInput()
     Direction dir = m_input.readDirection();
     if (dir != Direction::Count)
         m_player->setLastDir(m_camera.toCameraDir(dir));
+    if (m_input.wantToDash())
+        m_player->dash();  
 }
 
 void App::handleCameraInput()

@@ -37,15 +37,24 @@ bool Player::tryDir(int _index, Direction _d)
     }
 
     bool inside = col >= 0 && col < m_grid->size && row >= 0 && row < m_grid->size;
-    if (!inside || !canStep(_index, col + row * m_grid->size))
+    if (!inside)
         return false;
+    if (!canStep(_index, col + row * m_grid->size)) {
+        if (m_speed > m_tuning.speed && m_dir == _d) {
+            m_tuning.stunTimer = 2.f;
+            m_justCrash = true;
+
+        }
+        return false;
+    }
 
     m_entity->transform.LookTo(dir);
     m_target = {col * m_cellSize, row * m_cellSize};
     m_fromIndex = _index;
     m_toIndex = col + row * m_grid->size;
+    if (m_dir != _d)
+        m_speed = m_tuning.speed;
     m_dir = _d;
-    m_speed = m_tuning.speed;
     return true;
 }
 
@@ -66,10 +75,18 @@ int Player::currentIndex() const
     return col + row * m_grid->size;
 }
 
+void Player::dash() {
+    m_speed = 3 * m_tuning.speed;
+}
+
 void Player::update(float _dt)
 {
-    float step = m_speed * _dt;
+    m_justCrash = false;
+    m_tuning.stunTimer -= _dt;
+    if (m_tuning.stunTimer > 0.f)
+        return;
 
+    float step = m_speed * _dt;
     while (m_speed > 0.f && step > 0.f)
     {
         XMFLOAT3& p = m_entity->transform.pos;
@@ -88,7 +105,6 @@ void Player::update(float _dt)
         step -= dist;
         changeDir(currentIndex());
     }
-
     updateHeight();
 }
 
