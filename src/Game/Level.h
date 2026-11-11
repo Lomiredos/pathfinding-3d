@@ -23,6 +23,7 @@ private:
     Grid<GCell> m_grid{ m_tuning.gridSize };
     GameAssets* m_assets = nullptr;
     LevelEdges m_edges;
+    std::vector<int> m_dropped;
 
     void createCellEntities();
     void placeStairs();
@@ -38,6 +39,7 @@ public:
 
     void drop(int _index, float _speed);
     void dropAll(float _minSpeed, float _maxSpeed);
+    std::vector<int> takeDropped() { return std::move(m_dropped); }
 
     int findFloorNear(int _col, int _row) const;
     float highestTop() const;

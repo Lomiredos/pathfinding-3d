@@ -21,7 +21,7 @@ protected:
     virtual void OnUpdate(T* pOwner) = 0;
     virtual void OnEnd(T* pOwner) = 0;
 
-    template<typename T>
+    template<typename U>
     friend class StateMachine;
 };
 

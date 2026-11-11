@@ -28,6 +28,7 @@ void Level::destroy()
 int Level::rebuild()
 {
     destroy();
+    m_dropped.clear();
     m_grid = Grid<GCell>(m_grid.size);
     return build();
 }
@@ -89,6 +90,7 @@ void Level::createCellEntities()
 void Level::drop(int _index, float _speed)
 {
     cell(_index).vel = { 0.f, -_speed, 0.f };
+    m_dropped.push_back(_index);
     m_edges.build(*this);
 }
 
@@ -100,6 +102,7 @@ void Level::dropAll(float _minSpeed, float _maxSpeed)
             continue;
         float t = (float)rand() / RAND_MAX;
         cell(i).vel = { 0.f, -(_minSpeed + (_maxSpeed - _minSpeed) * t), 0.f };
+        m_dropped.push_back(i);
     }
     m_edges.build(*this);
 }

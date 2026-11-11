@@ -7,6 +7,9 @@
 //GetPathV2
 #include "BinaryHeap.h"
 
+//GetPathV3
+#include <cstdlib>
+
 
 namespace pf {
     template<typename T>
@@ -62,6 +65,47 @@ namespace pf {
                     neighbor->dist = newDist;
                     neighbor->from = n;
                     bh.push({ newDist, neighbor });
+                }
+            }
+
+        }
+
+        _end->from = nullptr;
+        return _end;
+
+    }
+
+    template<typename T, typename costFn>
+    Node<T>* GetPathV3(Node<T>* _start, Node<T>* _end, costFn _cost) {
+
+        using QueueEntry = std::pair<float, Node<T>*>;
+
+        auto comp = [](const QueueEntry& _a, const QueueEntry& _b) {return _a.first > _b.first;};
+        auto heuristic = [_end](const Node<T>* _n) {
+            return (float)(std::abs(_n->data->col - _end->data->col) + std::abs(_n->data->row - _end->data->row));
+        };
+
+        BinaryHeap<QueueEntry, decltype(comp)> bh(comp);
+        _start->dist = 0.f;
+        bh.push({ heuristic(_start), _start });
+
+        while (bh.empty() == false) {
+            Node<T>* n = bh.top().second;
+            bh.pop();
+
+            if (n->visited) continue;
+            n->visited = true;
+
+            if (n == _end) return n;
+
+            for (Node<T>* neighbor : n->neighbors) {
+                if (neighbor->visited) continue;
+
+                float newDist = n->dist + _cost(n, neighbor);
+                if (newDist < neighbor->dist) {
+                    neighbor->dist = newDist;
+                    neighbor->from = n;
+                    bh.push({ newDist + heuristic(neighbor), neighbor });
                 }
             }
 

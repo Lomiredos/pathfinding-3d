@@ -91,7 +91,6 @@ void App::updateCollect(float _dt)
 {
     handlePlayerInput();
     handleCheatInput();
-    m_camera.gameUpdate(_dt, m_player->GetPosition());
     movePlayer(_dt);
     collectTreat();
 
@@ -105,15 +104,18 @@ void App::updateCollect(float _dt)
     if (input.vi.IsKeyPressed('V'))
         m_enemies.toggleVision();
 
-    if (m_player->isDashing() || m_player->isStun()) 
-        m_camera.shake().update(_dt);
-
     if (m_player->haveCrash())
     {
         m_camera.shake().setAmplitude(0.6f, 1.8f);
         m_enemies.hearNoise(m_level, m_player->GetPosition());
     }
-    
+
+    if (m_player->isDashing() || m_player->isStun())
+        m_camera.shake().update(_dt);
+    else
+        m_camera.shake().stop();
+    m_camera.gameUpdate(_dt, m_player->GetPosition());
+
     if (isCaught())
         enterCaught();
     else if (m_treats.isEmpty())
@@ -123,7 +125,6 @@ void App::updateCollect(float _dt)
 void App::updateEscape(float _dt)
 {
     handlePlayerInput();
-    m_camera.shake().update(_dt);
     movePlayer(_dt);
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
@@ -133,6 +134,9 @@ void App::updateEscape(float _dt)
         m_camera.shake().setAmplitude(0.6f, 1.8f);
         m_enemies.hearNoise(m_level, m_player->GetPosition());
     }
+
+    m_camera.shake().update(_dt);
+    m_camera.gameUpdate(_dt, m_player->GetPosition());
 
     if (hasReachedExit())
         enterTransition();
@@ -144,9 +148,9 @@ void App::updateEscape(float _dt)
 
 void App::updateLost(float _dt)
 {
+    movePlayer(_dt);
     m_camera.shake().update(_dt);
     m_camera.gameUpdate(_dt, m_player->GetPosition());
-    movePlayer(_dt);
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
 

@@ -8,12 +8,6 @@
 
 namespace
 {
-    float heightCost(const Node<GCell>* _a, const Node<GCell>* _b)
-    {
-        bool diagonal = _a->data->col != _b->data->col && _a->data->row != _b->data->row;
-        return std::fabs(_a->data->height - _b->data->height) * 10000.f + (diagonal ? std::sqrt(2.f) : 1.f);
-    }
-
     XMFLOAT3 cornerColor(int _corner)
     {
         const XMFLOAT3 colors[4] = {CPU_RED, CPU_MAGENTA, CPU_BLUE, CPU_GREEN};
@@ -36,11 +30,11 @@ namespace
 Enemy::~Enemy()
 {
     delete m_stateMachine;
-    delete m_agent;
 }
 
-void Enemy::CreateEnemy(const Level& _level, int _corner, GameAssets* _assets)
+void Enemy::CreateEnemy(const Level& _level, int _corner, GameAssets* _assets, AgentManager<GCell>* _agents)
 {
+    m_agents = _agents;
     m_cellSize = _level.cellSize();
     m_corner = _corner;
     m_mesh.CreateSphere(0.5f, 5, 5, cornerColor(_corner));
@@ -66,8 +60,6 @@ void Enemy::CreateEnemy(const Level& _level, int _corner, GameAssets* _assets)
     m_vision->pMaterial = &_assets->ringMaterial;
     m_vision->visible = false;
 
-    m_agent = new Agent<GCell>();
-
     m_stateMachine = new StateMachine<Enemy>(this, StateCount);
 
     PatrolState* patrolState = m_stateMachine->CreateAction<PatrolState>(Patrol);
@@ -85,11 +77,18 @@ void Enemy::CreateEnemy(const Level& _level, int _corner, GameAssets* _assets)
 
     generatePatrolPath(_level);
 
-    m_entity->transform.pos.y = 0.5f;
-    if (m_agent->GetStepList().empty() == false)
+    for (int cell : m_patrolRoute)
     {
-        m_entity->transform.pos.x = m_agent->GetStepList().front()->data->col * m_cellSize;
-        m_entity->transform.pos.z = m_agent->GetStepList().front()->data->row * m_cellSize;
+        m_agentId = m_agents->spawn(cell);
+        if (m_agentId != -1)
+            break;
+    }
+
+    m_entity->transform.pos.y = 0.5f;
+    if (m_agentId != -1)
+    {
+        m_agents->setSpeed(m_agentId, m_tuning.speed / m_cellSize);
+        SyncFromAgent();
     }
 
     m_stateMachine->SetState(Patrol);
@@ -128,7 +127,7 @@ void Enemy::generatePatrolPath(const Level& _level)
     for (int i = 0; i < m_tuning.patrolPointCount && candidates.empty() == false; i++)
     {
         int pick = rand() % candidates.size();
-        m_agent->AddStep(&grid->map[candidates[pick]]);
+        m_patrolRoute.push_back(candidates[pick]);
 
         candidates[pick] = candidates.back();
         candidates.pop_back();
@@ -137,15 +136,43 @@ void Enemy::generatePatrolPath(const Level& _level)
 
 Node<GCell>* Enemy::CurrentNode() const
 {
-    Grid<GCell>* grid = App::GetInstance().GetGrid();
-
-    int col = (int)std::lround(m_entity->transform.pos.x / m_cellSize);
-    int row = (int)std::lround(m_entity->transform.pos.z / m_cellSize);
-
-    if (col < 0 || col >= grid->size || row < 0 || row >= grid->size)
+    if (m_agentId == -1)
         return nullptr;
 
-    return &grid->map[col + row * grid->size];
+    return &App::GetInstance().GetGrid()->map[m_agents->agent(m_agentId).cell];
+}
+
+int Enemy::indexOf(const Node<GCell>* _node) const
+{
+    return _node->data->col + _node->data->row * App::GetInstance().GetGrid()->size;
+}
+
+void Enemy::SyncFromAgent()
+{
+    if (m_agentId == -1)
+        return;
+
+    const GridAgent& agent = m_agents->agent(m_agentId);
+    int size = App::GetInstance().GetGrid()->size;
+
+    float col, row;
+    agent.position(size, col, row);
+    m_entity->transform.pos.x = col * m_cellSize;
+    m_entity->transform.pos.z = row * m_cellSize;
+
+    if (agent.next == -1)
+        return;
+
+    int dirCol = agent.next % size - agent.cell % size;
+    int dirRow = agent.next / size - agent.cell / size;
+    m_facingTarget = atan2f((float)dirRow, (float)dirCol);
+}
+
+void Enemy::restartPatrol()
+{
+    if (m_agentId == -1)
+        return;
+    m_agents->setRoute(m_agentId, m_patrolRoute, true);
 }
 
 void Enemy::sense(float _dt)
@@ -368,60 +395,35 @@ void Enemy::Update(const EnemyContext& _context)
 void Enemy::StartPatrol()
 {
     m_chaseNode = nullptr;
-    m_agent->SetTarget(nullptr);
-    m_agent->SetPatrol(true);
-
-    Node<GCell>* self = CurrentNode();
-    if (self == nullptr || m_agent->GetStepList().empty())
-        return;
-
-    Grid<GCell>* grid = App::GetInstance().GetGrid();
-    m_agent->RecalculPath(self, m_agent->GetStepList().back(), heightCost, grid, grid->size, false);
+    restartPatrol();
 }
 
 void Enemy::FollowPatrol()
 {
-    if (m_agent->GetPathList().empty())
-    {
-        Node<GCell>* self = CurrentNode();
-        if (self == nullptr || m_agent->GetStepList().empty())
-            return;
-
-        Grid<GCell>* grid = App::GetInstance().GetGrid();
-        m_agent->InvertStepList();
-        m_agent->RecalculPath(self, m_agent->GetStepList().back(), heightCost, grid, grid->size, false);
-    }
-
-    MoveAlongPath();
+    if (m_agentId != -1 && m_agents->agent(m_agentId).state == GridAgent::State::Idle)
+        restartPatrol();
 }
 
 void Enemy::StartChase()
 {
     m_chaseNode = nullptr;
     m_noiseHeard = false;
-    m_agent->SetPatrol(false);
+    if (m_agentId != -1)
+        m_agents->setPatrol(m_agentId, false);
 }
 
 void Enemy::Chase()
 {
     Node<GCell>* target = m_context.playerNode;
 
-    if (target == nullptr)
+    if (target == nullptr || m_agentId == -1)
+        return;
+    if (target == m_chaseNode && m_agents->agent(m_agentId).state != GridAgent::State::Idle)
         return;
 
-    if (target != m_chaseNode)
-    {
-        Node<GCell>* self = CurrentNode();
-        if (self == nullptr)
-            return;
-
-        Grid<GCell>* grid = App::GetInstance().GetGrid();
-        m_chaseNode = target;
-        m_agent->SetTarget(m_chaseNode);
-        m_agent->RecalculPath(self, m_chaseNode, heightCost, grid, grid->size, false);
-    }
-
-    MoveAlongPath();
+    m_chaseNode = target;
+    if (m_agents->setDestination(m_agentId, indexOf(target)) == false)
+        m_agents->halt(m_agentId);
 }
 
 void Enemy::StartInvestigate()
@@ -434,7 +436,8 @@ void Enemy::StartInvestigate()
     m_questionTime = 0.f;
     m_lookStep = -1;
     m_searchPoints.clear();
-    m_agent->SetPatrol(false);
+    if (m_agentId != -1)
+        m_agents->setPatrol(m_agentId, false);
 
     if (m_lastSeenNode == nullptr)
         return;
@@ -474,7 +477,7 @@ void Enemy::StartInvestigate()
 
 void Enemy::InvestigateArea()
 {
-    if (m_searchPoints.empty())
+    if (m_searchPoints.empty() || m_agentId == -1)
     {
         m_searchDone = true;
         return;
@@ -484,17 +487,16 @@ void Enemy::InvestigateArea()
 
     if (target != m_searchNode)
     {
-        Node<GCell>* self = CurrentNode();
-        if (self == nullptr)
-            return;
-
-        Grid<GCell>* grid = App::GetInstance().GetGrid();
         m_searchNode = target;
-        m_agent->SetTarget(m_searchNode);
-        m_agent->RecalculPath(self, m_searchNode, heightCost, grid, grid->size, false);
+        if (m_agents->setDestination(m_agentId, indexOf(target)) == false)
+        {
+            m_searchPoints.pop_front();
+            m_searchNode = nullptr;
+            return;
+        }
     }
 
-    if (m_agent->GetPathList().empty())
+    if (m_agents->agent(m_agentId).state == GridAgent::State::Idle)
     {
         const float lookOffsets[] = {-XM_PIDIV2, 0.f, XM_PIDIV2};
         const int lookCount = 3;
@@ -524,36 +526,4 @@ void Enemy::InvestigateArea()
         return;
     }
 
-    MoveAlongPath();
-}
-
-void Enemy::MoveAlongPath()
-{
-    if (m_agent->GetPathList().empty())
-        return;
-
-    float dt = cpuTime.delta;
-
-    V2 cell = m_agent->GetPathList().front();
-    float targetX = cell.x * m_cellSize;
-    float targetZ = cell.y * m_cellSize;
-
-    float dirX = targetX - m_entity->transform.pos.x;
-    float dirZ = targetZ - m_entity->transform.pos.z;
-
-    float dist = std::sqrt(dirX * dirX + dirZ * dirZ);
-    float step = m_tuning.speed * dt;
-
-    if (dist <= step)
-    {
-        m_entity->transform.pos.x = targetX;
-        m_entity->transform.pos.z = targetZ;
-        m_agent->PopFront();
-        return;
-    }
-
-    m_facingTarget = atan2f(dirZ, dirX);
-
-    m_entity->transform.pos.x += dirX / dist * step;
-    m_entity->transform.pos.z += dirZ / dist * step;
 }

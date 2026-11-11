@@ -21,18 +21,21 @@ private:
     GameAssets* m_assets = nullptr;
 
     std::vector<Enemy*> m_enemies;
+    AgentManager<GCell>* m_agents = nullptr;
     bool m_showVision = true;
 
     void followGround(Enemy& _enemy, const Level& _level);
     Node<GCell>* nodeAt(Level& _level, const XMFLOAT3& _pos);
 
 public:
+    ~EnemyManager() { delete m_agents; }
+
     void init(GameAssets* _assets) { m_assets = _assets; }
 
-    void spawn(const Level& _level);
+    void spawn(Level& _level);
     void update(Level& _level, const Player& _player);
     void clear();
-    void respawn(const Level& _level);
+    void respawn(Level& _level);
 
     bool touches(const XMFLOAT3& _pos) const;
     void hearNoise(Level& _level, const XMFLOAT3& _pos);

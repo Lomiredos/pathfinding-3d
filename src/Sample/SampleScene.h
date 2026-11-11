@@ -1,77 +1,86 @@
 #pragma once
 
-#include "Scene.h"
-#include "../pf-grid/Grid.h"
-#include "../pf-grid/Agent.h"
-#include"../pf-grid/AgentManager.h"
-
-#include <vector>
-
-#include <deque>
+#include <string>
 
 #include "../LightEngine/Scene.h"
+#include "../LightEngine/Vector.h"
 #include "../pf-grid/Grid.h"
+#include "../pf-grid/AgentManager.h"
 #include "ActionMap.h"
-#include "StateMachine.h" 
 
-
-
-class DummyEntity;
-
-enum class DebugInfo
+enum class DebugView
 {
-    Neighbors,
-    Height,
+    Connections,
+    Path,
+    Occupied,
+    Search,
     Count
 };
 
 enum class Control
 {
-    SelectCase,
-    GoAtCase,
-    FinishTravel,
-    ToggleDebugMode,
-    ChangeDebugInfo,
+    Spawn,
+    Click,
+    Waypoint,
+    ToggleObstacle,
     AddHeight,
     RemoveHeight,
+    TogglePatrol,
+    Deselect,
+    DebugConnections,
+    DebugPath,
+    DebugOccupied,
+    DebugSearch,
+    ToggleHeight,
+    Regenerate,
     Count
 };
 
 class SampleScene : public Scene
 {
+    struct Tuning
+    {
+        int gridSize = 30;
+        float maxStepHeight = 1.5f;
+        float messageDuration = 2.f;
+        int obstacleChance = 12;
+        int bumpChance = 15;
+    };
 
-    Grid<Cell> m_grid{30};
+    Tuning m_tuning;
+
+    Grid<Cell> m_grid{ m_tuning.gridSize };
+    AgentManager<Cell> m_agents{ &m_grid };
     ee::input::ActionMap<Control> m_actionMap;
-    DummyEntity* m_player;
 
-    //Non complet, à ne pas utiliser de suite
-    //AgentManager* m_agentManager = new AgentManager();
+    float m_cellWidth = 0.f;
+    float m_cellHeight = 0.f;
 
-    Agent<Cell>* m_agent = new Agent<Cell>();
-    StateMachine<Agent<Cell>>* m_stateMachineA = new StateMachine<Agent<Cell>>(m_agent, 3);
+    int m_selected = -1;
+    bool m_debug[(int)DebugView::Count] = {};
+    bool m_showHeight = false;
 
-    float m_cellHeight;
-    float m_cellWidth;
-
-    Node<Cell>* m_selectedNode = nullptr;
-
-    bool m_debugMode = false;
-    DebugInfo m_debuginfo = DebugInfo::Neighbors;
-    bool m_selectState = false;
+    std::string m_message;
+    float m_messageTimer = 0.f;
 
 private:
-    int getGridIndex(const Vector2f& _mousePos);
-    void fillWall();
-    void drawNeighbors();
-    void drawHeight();
-    void SetUpActionMap();
-    void SetUpStateMachine();
-    void CheckAllAction(const Vector2f& _mousePos);
+    int getGridIndex(const Vector2f& _pos) const;
+    Vector2f cellCenter(int _index) const;
+    void notify(const std::string& _message);
 
-    void GoTo(Node<Cell>* _node);
-    //void FinishTravel();
+    void regenerate();
+    void setUpActionMap();
+    void handleInput(const Vector2f& _mousePos);
 
-    void DrawTarget();
+    void drawCells();
+    void drawConnections();
+    void drawOccupied();
+    void drawSearch();
+    void drawPath();
+    void drawRoute();
+    void drawAgents();
+    void drawHeights();
+    void drawHud();
 
 public:
     void OnInitialize() override;

@@ -91,7 +91,6 @@ void AttackState::OnStart(Enemy* pOwner)
 
 void AttackState::OnUpdate(Enemy* pOwner)
 {
-    pOwner->MoveAlongPath();
 }
 
 void AttackState::OnEnd(Enemy* pOwner)

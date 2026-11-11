@@ -3,12 +3,15 @@
 
 #include <cmath>
 
-void EnemyManager::spawn(const Level& _level)
+void EnemyManager::spawn(Level& _level)
 {
+    if (m_agents == nullptr)
+        m_agents = new AgentManager<GCell>(_level.grid());
+
     for (int i = 0; i < m_tuning.count; i++)
     {
         Enemy* enemy = new Enemy;
-        enemy->CreateEnemy(_level, i, m_assets);
+        enemy->CreateEnemy(_level, i, m_assets, m_agents);
         m_enemies.push_back(enemy);
     }
 }
@@ -18,9 +21,19 @@ void EnemyManager::update(Level& _level, const Player& _player)
     EnemyContext context;
     context.playerNode = nodeAt(_level, _player.GetPosition());
 
+    std::vector<int> dropped = _level.takeDropped();
+    if (m_agents && dropped.empty() == false)
+        m_agents->collapse(dropped);
+
+    for (Enemy* enemy : m_enemies)
+        enemy->Update(context);
+
+    if (m_agents)
+        m_agents->update(cpuTime.delta);
+
     for (Enemy* enemy : m_enemies)
     {
-        enemy->Update(context);
+        enemy->SyncFromAgent();
         followGround(*enemy, _level);
         enemy->UpdateMarks();
         enemy->UpdateVision(m_showVision);
@@ -49,9 +62,11 @@ void EnemyManager::clear()
         delete enemy;
     }
     m_enemies.clear();
+    if (m_agents)
+        m_agents->clear();
 }
 
-void EnemyManager::respawn(const Level& _level)
+void EnemyManager::respawn(Level& _level)
 {
     clear();
     spawn(_level);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <pf-grid/Agent.h>
+#include <pf-grid/AgentManager.h>
 #include "StateMachine.h"
 #include "GCell.h"
 
@@ -73,7 +73,9 @@ private:
     float m_lookBase = 0.f;
     int m_lookStep = -1;
 
-    Agent<GCell>* m_agent = nullptr;
+    AgentManager<GCell>* m_agents = nullptr;
+    int m_agentId = -1;
+    std::vector<int> m_patrolRoute;
     StateMachine<Enemy>* m_stateMachine = nullptr;
 
     EnemyContext m_context;
@@ -89,6 +91,8 @@ private:
     bool m_playerInRange = false;
 
     void generatePatrolPath(const Level& _level);
+    void restartPatrol();
+    int indexOf(const Node<GCell>* _node) const;
     void sense(float _dt);
     bool hasLineOfSight(Node<GCell>* _target, int _range, bool _useCone) const;
     void updateFacing(float _dt);
@@ -101,7 +105,7 @@ public:
     Enemy(const Enemy&) = delete;
     Enemy& operator=(const Enemy&) = delete;
 
-    void CreateEnemy(const Level& _level, int _corner, GameAssets* _assets);
+    void CreateEnemy(const Level& _level, int _corner, GameAssets* _assets, AgentManager<GCell>* _agents);
     void Update(const EnemyContext& _context);
     void UpdateMarks();
     void UpdateVision(bool _show);
@@ -113,7 +117,7 @@ public:
     void Chase();
     void StartInvestigate();
     void InvestigateArea();
-    void MoveAlongPath();
+    void SyncFromAgent();
 
     bool IsPlayerSpotted() const { return m_playerSpotted; }
     bool IsPlayerLost() const { return m_lostTimer >= m_tuning.loseDelay; }

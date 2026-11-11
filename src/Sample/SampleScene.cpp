@@ -1,278 +1,342 @@
 #include "SampleScene.h"
 
-#include "../pf-core/Utils.h"
 #include "../LightEngine/InputManager.h"
 #include "../LightEngine/Debug.h"
 
-#include "DummyEntity.h"
 #include "KeyBinding.h"
 
 #include <SDL3/SDL_keycode.h>
-#include <cmath>
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
 
-#include "AgentStates.h"
-
-
-
-void SampleScene::fillWall() {
-    for (size_t i = 0; i < m_grid.size; i++) {
-        for (size_t j = 0; j < m_grid.size; j++) {
-            const Cell* cell = m_grid.map[j + i * m_grid.size].data;
-            if (cell->isWalkable == false) {
-                Vector2f center = Vector2f(j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2);
-                Debug::DrawRectangle(center, {m_cellWidth, m_cellHeight}, Color::Red, true);
-            }
-            Vector2f center = Vector2f(j * m_cellWidth + m_cellWidth / 2, i * m_cellHeight + m_cellHeight / 2);
-            Debug::DrawRectangle(center, {m_cellWidth, m_cellHeight}, Color::Red, true);
-            
-        }
-    }
-
-}
-void SampleScene::drawNeighbors() {
-    for (size_t i = 0; i < m_grid.size; i++) {
-        for (size_t j = 0; j < m_grid.size; j++) {
-            const Node<Cell> node = m_grid.map[j + i * m_grid.size];
-            
-            for (const Node<Cell>* neightbor : node.neighbors) {
-
-
-                Vector2f startPos = { node.data->col * m_cellWidth + m_cellWidth / 2, node.data->row * m_cellHeight + m_cellHeight / 2};
-                Vector2f nPos = { neightbor->data->col * m_cellWidth + m_cellWidth / 2, neightbor->data->row * m_cellHeight + m_cellHeight / 2};
-                Vector2f trans = nPos - startPos;
-                Vector2f midPos = startPos + trans / 3;
-
-                Debug::DrawLine(startPos, midPos, Color::Green);
-            }
-        }
-    }
-}
-
-void SampleScene::drawHeight()
+namespace
 {
-
-    for (size_t i = 0; i < m_grid.size; i++)
+    const char* stateName(GridAgent::State _state)
     {
-        for (size_t j = 0; j < m_grid.size; j++)
+        switch (_state)
         {
-            const Node<Cell> node = m_grid.map[j + i * m_grid.size];
-           
-            Vector2f startPos = {node.data->col * m_cellWidth + m_cellWidth / 2 - 3, node.data->row * m_cellHeight};
-
-            Debug::DrawText(startPos, std::to_string((int)node.data->height), Color::White);
+        case GridAgent::State::Idle:
+            return "Immobile";
+        case GridAgent::State::Moving:
+            return "En deplacement";
+        case GridAgent::State::Waiting:
+            return "En attente";
         }
+        return "";
+    }
+
+    Color agentColor(int _id)
+    {
+        const Color colors[] = { Color::Blue, Color::Magenta, Color::Green, Color::Orange, Color::Cyan };
+        return colors[_id % 5];
     }
 }
 
-void SampleScene::DrawTarget()
+int SampleScene::getGridIndex(const Vector2f& _pos) const
 {
-    if (m_selectedNode == nullptr)
-        return;
+    int col = (int)(_pos.x / m_cellWidth);
+    int row = (int)(_pos.y / m_cellHeight);
 
-    Vector2f center{m_selectedNode->data->col * m_cellWidth + m_cellWidth * 0.5f, m_selectedNode->data->row * m_cellHeight + m_cellHeight * 0.5f};
-    Debug::DrawRectangle(center, {m_cellHeight * 0.9f, m_cellHeight * 0.9f}, Color::Yellow, false);
+    if (_pos.x < 0.f || _pos.y < 0.f || col >= m_grid.size || row >= m_grid.size)
+        return -1;
+    return col + row * m_grid.size;
 }
 
-void SampleScene::SetUpActionMap()
+Vector2f SampleScene::cellCenter(int _index) const
 {
-    m_actionMap.bind(Control::SelectCase, {{ee::input::MouseButton::Right, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::GoAtCase, {{ee::input::MouseButton::Left, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::FinishTravel, {{SDLK_SPACE, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::ToggleDebugMode, {{SDLK_V, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::ChangeDebugInfo, {{SDLK_C, ee::input::TriggerState::Released}});
-    //m_actionMap.bind(Control::StartSwitchWall, {{SDLK_W, ee::input::TriggerState::Down}});
-    //m_actionMap.bind(Control::SwitchWall, {{SDLK_W, ee::input::TriggerState::Held}});
-    m_actionMap.bind(Control::AddHeight, {{SDLK_P, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::RemoveHeight, {{SDLK_M, ee::input::TriggerState::Released}});
-    m_actionMap.bind(Control::AddHeight, {{SDLK_KP_PLUS, ee::input::TriggerState::Released}});     // pave num
-    m_actionMap.bind(Control::RemoveHeight, {{SDLK_KP_MINUS, ee::input::TriggerState::Released}}); // same
+    int col = _index % m_grid.size;
+    int row = _index / m_grid.size;
+    return { col * m_cellWidth + m_cellWidth / 2.f, row * m_cellHeight + m_cellHeight / 2.f };
 }
 
-void SampleScene::SetUpStateMachine()
+void SampleScene::notify(const std::string& _message)
 {
-    
-
-
+    m_message = _message;
+    m_messageTimer = m_tuning.messageDuration;
 }
-      
-int SampleScene::getGridIndex(const Vector2f& _Pos)
+
+void SampleScene::setUpActionMap()
 {
+    using namespace ee::input;
 
-    int indexX = _Pos.x / m_cellWidth;
-    int indexY = _Pos.y / m_cellHeight;
-
-
-    return indexX + indexY * m_grid.size;
+    m_actionMap.bind(Control::Spawn, { { SDLK_A, TriggerState::Held }, { MouseButton::Left, TriggerState::Released } });
+    m_actionMap.bind(Control::Click, { { MouseButton::Left, TriggerState::Released } });
+    m_actionMap.bind(Control::Waypoint, { { SDLK_LCTRL, TriggerState::Held }, { MouseButton::Left, TriggerState::Released } });
+    m_actionMap.bind(Control::Waypoint, { { SDLK_RCTRL, TriggerState::Held }, { MouseButton::Left, TriggerState::Released } });
+    m_actionMap.bind(Control::ToggleObstacle, { { MouseButton::Right, TriggerState::Released } });
+    m_actionMap.bind(Control::AddHeight, { { SDLK_P, TriggerState::Released } });
+    m_actionMap.bind(Control::AddHeight, { { SDLK_KP_PLUS, TriggerState::Released } });
+    m_actionMap.bind(Control::RemoveHeight, { { SDLK_M, TriggerState::Released } });
+    m_actionMap.bind(Control::RemoveHeight, { { SDLK_KP_MINUS, TriggerState::Released } });
+    m_actionMap.bind(Control::TogglePatrol, { { SDLK_T, TriggerState::Released } });
+    m_actionMap.bind(Control::Deselect, { { SDLK_ESCAPE, TriggerState::Released } });
+    m_actionMap.bind(Control::DebugConnections, { { SDLK_1, TriggerState::Released } });
+    m_actionMap.bind(Control::DebugPath, { { SDLK_2, TriggerState::Released } });
+    m_actionMap.bind(Control::DebugOccupied, { { SDLK_3, TriggerState::Released } });
+    m_actionMap.bind(Control::DebugSearch, { { SDLK_4, TriggerState::Released } });
+    m_actionMap.bind(Control::ToggleHeight, { { SDLK_H, TriggerState::Released } });
+    m_actionMap.bind(Control::Regenerate, { { SDLK_R, TriggerState::Released } });
 }
 
 void SampleScene::OnInitialize()
 {
+    m_cellWidth = (float)GetWindowWidth() / m_grid.size;
+    m_cellHeight = (float)GetWindowHeight() / m_grid.size;
 
-    int WindowHeight = GetWindowHeight();
-    int WindowWidth = GetWindowWidth();
-
-    //m_grid.SetDiags(false);
-    m_cellHeight = (float)WindowHeight / m_grid.size;
-    m_cellWidth = (float)WindowWidth / m_grid.size;
-
-    m_player = CreateEntity<DummyEntity>(m_cellHeight / 2, Color::Blue);
-    m_player->SetPosition({m_cellWidth * 2, m_cellHeight * 2});
-
-    PatrolState* patrolState = new PatrolState();
-    DirectState* directState = new DirectState();
-    AttackState* attackState = new AttackState();
-
-    patrolState->CreateTransition(1)->AddCondition<PatrolCondition>();
-    directState->CreateTransition(2)->AddCondition<DirectCondition>();
-    directState->CreateTransition(0)->AddCondition<DirectCondition>();
-    attackState->CreateTransition(0)->AddCondition<AttackCondition>();
-
-    SetUpActionMap();
+    srand((unsigned)time(nullptr));
+    regenerate();
+    setUpActionMap();
 }
 
-void SampleScene::CheckAllAction(const Vector2f& _mousePos)
+void SampleScene::regenerate()
 {
-    if (m_actionMap.isActive(Control::SelectCase))
+    Grid<Cell> fresh(m_grid.size);
+
+    for (int i = 0; i < m_grid.size * m_grid.size; i++)
     {
-        Node<Cell>* newNode = &m_grid.map[getGridIndex(_mousePos)];
-        if (m_selectedNode == newNode)
-            m_selectedNode = nullptr;
+        if (m_agents.agentAt(i) != -1)
+            continue;
+
+        Cell* cell = m_grid.map[i].data;
+        int col = i % m_grid.size;
+        int row = i / m_grid.size;
+        bool border = col == 0 || row == 0 || col == m_grid.size - 1 || row == m_grid.size - 1;
+
+        cell->height = border ? 0.f : fresh.map[i].data->height;
+        if (rand() % 100 < m_tuning.bumpChance)
+            cell->height += 1.f;
+        cell->isWalkable = border || rand() % 100 >= m_tuning.obstacleChance;
+    }
+
+    for (Node<Cell>& node : fresh.map)
+        delete node.data;
+
+    m_agents.setMaxHeight(m_tuning.maxStepHeight);
+}
+
+void SampleScene::handleInput(const Vector2f& _mousePos)
+{
+    int hovered = getGridIndex(_mousePos);
+
+    if (m_actionMap.isActive(Control::DebugConnections))
+        m_debug[(int)DebugView::Connections] = !m_debug[(int)DebugView::Connections];
+    if (m_actionMap.isActive(Control::DebugPath))
+        m_debug[(int)DebugView::Path] = !m_debug[(int)DebugView::Path];
+    if (m_actionMap.isActive(Control::DebugOccupied))
+        m_debug[(int)DebugView::Occupied] = !m_debug[(int)DebugView::Occupied];
+    if (m_actionMap.isActive(Control::DebugSearch))
+        m_debug[(int)DebugView::Search] = !m_debug[(int)DebugView::Search];
+    if (m_actionMap.isActive(Control::ToggleHeight))
+        m_showHeight = !m_showHeight;
+    if (m_actionMap.isActive(Control::Deselect))
+        m_selected = -1;
+    if (m_actionMap.isActive(Control::Regenerate))
+        regenerate();
+
+    if (m_selected != -1 && m_actionMap.isActive(Control::TogglePatrol))
+    {
+        bool patrol = !m_agents.agent(m_selected).patrol;
+        m_agents.setPatrol(m_selected, patrol);
+        notify(patrol ? "Patrouille activee" : "Patrouille desactivee");
+    }
+
+    if (hovered == -1)
+        return;
+
+    if (m_actionMap.isActive(Control::Spawn))
+    {
+        int id = m_agents.spawn(hovered);
+        if (id == -1)
+            notify("Case non libre");
         else
-            m_selectedNode = newNode;
+            m_selected = id;
     }
-
-    if (m_actionMap.isActive(Control::GoAtCase))
+    else if (m_actionMap.isActive(Control::Waypoint))
     {
-        if (m_selectedNode == nullptr)
-        {
-            Node<Cell>& node = m_grid.map[getGridIndex(_mousePos)];
-            GoTo(&node);
-        }
-        else
-            GoTo(m_selectedNode);
+        if (m_selected == -1)
+            notify("Selectionne un agent d'abord");
+        else if (m_agents.addWaypoint(m_selected, hovered) == false)
+            notify("Point de passage refuse");
     }
-
-    //if (m_actionMap.isActive(Action::FinishTravel))
-    //{
-    //    if (m_positions.empty() == false)
-    //        FinishTravel();
-    //}
-
-    if (m_actionMap.isActive(Control::ToggleDebugMode))
+    else if (m_actionMap.isActive(Control::Click))
     {
-        m_debugMode = !m_debugMode;
+        int clicked = m_agents.agentAt(hovered);
+        if (clicked != -1)
+            m_selected = clicked;
+        else if (m_selected != -1 && m_agents.setDestination(m_selected, hovered) == false)
+            notify("Destination inaccessible ou occupee");
     }
 
-    if (m_actionMap.isActive(Control::ChangeDebugInfo))
+    if (m_actionMap.isActive(Control::ToggleObstacle))
     {
-
-        m_debuginfo = (DebugInfo)(((int)m_debuginfo + 1) % (int)(DebugInfo::Count)); // sexy nan ?
+        bool blocked = m_grid.map[hovered].data->isWalkable;
+        if (m_agents.setObstacle(hovered, blocked) == false)
+            notify("Un agent occupe cette case");
     }
 
-    //if (m_actionMap.isActive(Control::StartSwitchWall))
-    //{
-    //    if (m_selectedNode)
-    //        m_selectState = m_selectedNode->data->isWalkable;
-    //    else
-    //    {
-    //        int index = getGridIndex(_mousePos);
-    //        m_selectState = !m_grid.map[index].data->isWalkable;
-    //    }
-    //}
-
-    //if (m_actionMap.isActive(Control::SwitchWall))
-    //{
-    //    if (m_selectedNode)
-    //    {
-    //        m_grid.Switch(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size, m_selectState);
-    //    }
-    //    else
-    //    {
-    //        int index = getGridIndex(_mousePos);
-    //        m_grid.Switch(index, m_selectState);
-    //    }
-    //}
-
+    float height = m_grid.map[hovered].data->height;
     if (m_actionMap.isActive(Control::AddHeight))
-    {
-        if (m_selectedNode)
-        {
-            m_selectedNode->data->height++;
-            m_grid.addNeighBors(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size);
-            for (auto n : m_grid.map[m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size].neighbors) {
-                m_grid.addNeighBors(n->data->col + n->data->row * m_grid.size);
-            }
-        }
-    }
-
+        m_agents.setHeight(hovered, height + 1.f);
     if (m_actionMap.isActive(Control::RemoveHeight))
+        m_agents.setHeight(hovered, height - 1.f);
+}
+
+void SampleScene::drawCells()
+{
+    for (int i = 0; i < m_grid.size * m_grid.size; i++)
     {
-        if (m_selectedNode)
+        const Cell* cell = m_grid.map[i].data;
+        Color color{ 150, 40, 40 };
+
+        if (cell->isWalkable)
         {
-            m_selectedNode->data->height--;
-            m_grid.addNeighBors(m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size);
-            for (auto n : m_grid.map[m_selectedNode->data->col + m_selectedNode->data->row * m_grid.size].neighbors) {
-                m_grid.addNeighBors(n->data->col + n->data->row * m_grid.size);
-            }
+            int shade = std::clamp(60 + (int)(cell->height * 35.f), 15, 230);
+            color = Color{ (uint8)shade, (uint8)shade, (uint8)shade };
         }
 
+        Debug::DrawRectangle(cellCenter(i), { m_cellWidth - 1.f, m_cellHeight - 1.f }, color, true);
     }
 }
 
-void SampleScene::GoTo(Node<Cell>* _node)
+void SampleScene::drawConnections()
 {
-    //int playerPos = getGridIndex(m_player->GetPosition());
-
-    //m_grid.ResetGrid();
-
-    //auto heightComp = [](const Node<Cell>* _a, const Node<Cell>* _b)
-    //{
-    //    return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
-    //};
-
-    //m_agent->RecalculPath(&m_grid.map[playerPos], _node, heightComp, &m_grid, m_grid.size, false);
+    for (int i = 0; i < m_grid.size * m_grid.size; i++)
+    {
+        Vector2f start = cellCenter(i);
+        for (const Node<Cell>* neighbor : m_grid.map[i].neighbors)
+        {
+            Vector2f end = cellCenter(neighbor->data->col + neighbor->data->row * m_grid.size);
+            Debug::DrawLine(start, start + (end - start) / 3.f, Color::Green);
+        }
+    }
 }
 
-//void SampleScene::FinishTravel()
-//{
-//    m_player
-//    m_player->SetPosition(m_agent->GetPathList().back());
-//    m_positions.clear();
-//}
+void SampleScene::drawOccupied()
+{
+    for (int i = 0; i < m_grid.size * m_grid.size; i++)
+    {
+        if (m_agents.agentAt(i) != -1)
+            Debug::DrawRectangle(cellCenter(i), { m_cellWidth - 2.f, m_cellHeight - 2.f }, Color::Orange, false);
+    }
+}
+
+void SampleScene::drawSearch()
+{
+    if (m_selected == -1)
+        return;
+
+    const GridAgent& agent = m_agents.agent(m_selected);
+    Vector2f size{ m_cellWidth * 0.5f, m_cellHeight * 0.5f };
+
+    for (int i : agent.explored)
+        Debug::DrawRectangle(cellCenter(i), size, Color{ 60, 90, 200 }, true);
+    for (int i : agent.frontier)
+        Debug::DrawRectangle(cellCenter(i), size, Color::Cyan, true);
+}
+
+void SampleScene::drawPath()
+{
+    if (m_selected == -1)
+        return;
+
+    const GridAgent& agent = m_agents.agent(m_selected);
+
+    if (agent.next != -1)
+        Debug::DrawCircle(cellCenter(agent.next), m_cellWidth * 0.15f, Color::Green, true);
+    for (int i : agent.path)
+        Debug::DrawCircle(cellCenter(i), m_cellWidth * 0.15f, Color::Green, true);
+    if (agent.state != GridAgent::State::Idle)
+        Debug::DrawRectangle(cellCenter(agent.destination), { m_cellWidth * 0.8f, m_cellHeight * 0.8f }, Color::Green, false);
+
+    float col, row;
+    agent.position(m_grid.size, col, row);
+    Vector2f pos{ col * m_cellWidth + m_cellWidth / 2.f, row * m_cellHeight - 4.f };
+    Debug::DrawText(pos, stateName(agent.state), Color::White, 0.5f, 1.f);
+}
+
+void SampleScene::drawRoute()
+{
+    if (m_selected == -1)
+        return;
+
+    const GridAgent& agent = m_agents.agent(m_selected);
+    if (agent.route.size() < 2)
+        return;
+
+    for (int i = 0; i < (int)agent.route.size(); i++)
+    {
+        int cell = agent.route[i];
+        Color color = i == agent.routeIndex ? Color::Yellow : Color{ 200, 170, 60 };
+        Debug::DrawRectangle(cellCenter(cell), { m_cellWidth * 0.7f, m_cellHeight * 0.7f }, color, false);
+        Debug::DrawText(cellCenter(cell), std::to_string(i), color, 0.5f, 0.5f);
+    }
+}
+
+void SampleScene::drawAgents()
+{
+    for (const GridAgent& agent : m_agents.agents())
+    {
+        float col, row;
+        agent.position(m_grid.size, col, row);
+        Vector2f center{ col * m_cellWidth + m_cellWidth / 2.f, row * m_cellHeight + m_cellHeight / 2.f };
+
+        Debug::DrawCircle(center, m_cellWidth * 0.4f, agentColor(agent.id), true);
+        if (agent.id == m_selected)
+            Debug::DrawCircle(center, m_cellWidth * 0.5f, Color::Yellow, false);
+    }
+}
+
+void SampleScene::drawHeights()
+{
+    for (int i = 0; i < m_grid.size * m_grid.size; i++)
+        Debug::DrawText(cellCenter(i), std::to_string((int)m_grid.map[i].data->height), Color::White, 0.5f, 0.5f);
+}
+
+void SampleScene::drawHud()
+{
+    auto flag = [&](DebugView _view) { return m_debug[(int)_view] ? "on" : "off"; };
+
+    Debug::DrawText({ 5.f, 5.f }, "A+clic: agent | clic: selection/destination | Ctrl+clic: point de passage | clic droit: obstacle | P/M: hauteur | T: patrouille | R: regenerer", Color::White);
+    Debug::DrawText({ 5.f, 25.f },
+        std::string("1 connexions: ") + flag(DebugView::Connections) +
+        " | 2 chemin/etat: " + flag(DebugView::Path) +
+        " | 3 occupees: " + flag(DebugView::Occupied) +
+        " | 4 exploration: " + flag(DebugView::Search),
+        Color::White);
+
+    if (m_selected != -1)
+    {
+        const GridAgent& agent = m_agents.agent(m_selected);
+        Debug::DrawText({ 5.f, 45.f },
+            "Agent " + std::to_string(agent.id) + " : " + stateName(agent.state) + (agent.patrol ? " (patrouille)" : ""),
+            Color::Yellow);
+    }
+
+    if (m_messageTimer > 0.f)
+        Debug::DrawText({ 5.f, 65.f }, m_message, Color::Red);
+}
 
 void SampleScene::OnUpdate()
 {
+    float dt = GetDeltaTime();
 
-    InputManager* input = InputManager::Get();
-    //fillWall();
-    Vector2f mousePos = input->GetMousePosition();
+    handleInput(InputManager::Get()->GetMousePosition());
+    m_agents.update(dt);
+    m_messageTimer -= dt;
 
-    CheckAllAction(mousePos);
-
-    if (m_agent->GetPathList().empty() == false) {
-
-        V2 vec = m_agent->GetPathList().front();
-        Vector2f target{ vec.x * m_cellWidth + m_cellWidth * 0.5f, vec.y * m_cellHeight + m_cellHeight * 0.5f};
-        float dist = Vector2f::DistanceSqr(m_player->GetPosition(), target);
-        if (dist < 0.1f) {
-            m_agent->PopFront();
-        }
-        m_player->GoTo(target, 100.f);
-
-    }
-    for (const V2& ele : m_agent->GetPathList())
-    {
-        Vector2f target{ ele.x * m_cellWidth + m_cellWidth * 0.5f, ele.y * m_cellHeight + m_cellHeight * 0.5f };
-        Debug::DrawCircle(target, m_cellWidth * 0.4f, Color::Red, true);
-    }
-
-    if (m_debugMode) {
-
-        if (m_debuginfo == DebugInfo::Neighbors)
-            drawNeighbors();
-        else if (m_debuginfo == DebugInfo::Height)
-            drawHeight();
-    }
-
-    DrawTarget();
+    drawCells();
+    if (m_debug[(int)DebugView::Search])
+        drawSearch();
+    if (m_debug[(int)DebugView::Connections])
+        drawConnections();
+    if (m_debug[(int)DebugView::Occupied])
+        drawOccupied();
+    if (m_debug[(int)DebugView::Path])
+        drawPath();
+    drawRoute();
+    drawAgents();
+    if (m_showHeight)
+        drawHeights();
+    drawHud();
 }

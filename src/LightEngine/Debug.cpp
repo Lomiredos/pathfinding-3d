@@ -4,19 +4,19 @@
 
 void Debug::Draw(SDL_Renderer* renderer, TTF_TextEngine* textEngine, TTF_Font* font)
 {
-    for (const Line& line : mLines)
-    {
-        line.Draw(renderer);
-    }
-
-    mLines.clear();
-
     for (const Rectangle& rect : mRectangles)
     {
         rect.Draw(renderer);
     }
 
     mRectangles.clear();
+
+    for (const Line& line : mLines)
+    {
+        line.Draw(renderer);
+    }
+
+    mLines.clear();
 
     for (const Circle& circle : mCircles)
     {

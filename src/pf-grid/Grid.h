@@ -73,7 +73,16 @@ struct Grid
 
     bool CanCross(int _index, int _index2) const
     {
+        if (map[_index].data->isWalkable == false || map[_index2].data->isWalkable == false)
+            return false;
         return fabs(map[_index].data->height - map[_index2].data->height) < maxHeight;
+    }
+
+    void refreshAround(int _index)
+    {
+        addNeighBors(_index);
+        for (int n : neighbors4(_index))
+            addNeighBors(n);
     }
 
     std::vector<int> neighbors4(int _index) const
