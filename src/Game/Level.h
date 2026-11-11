@@ -3,6 +3,7 @@
 #include "../pf-grid/Grid.h"
 #include "GCell.h"
 #include "GameAssets.h"
+#include "LevelEdges.h"
 
 class Level
 {
@@ -12,18 +13,23 @@ private:
         int gridSize = 20;
         float cellSize = 1.f;
         float minCellThickness = 0.2f;
-        float maxStepHeight = 0.5f;
+        float maxStepHeight = 0.75f;
+        float stairHeight = 0.5f;
+        float stairChance = 0.5f;
     };
 
     Tuning m_tuning;
 
     Grid<GCell> m_grid{ m_tuning.gridSize };
     GameAssets* m_assets = nullptr;
+    LevelEdges m_edges;
 
     void createCellEntities();
+    void placeStairs();
+    bool isStair(int _col, int _row) const;
 
 public:
-    void init(GameAssets* _assets) { m_assets = _assets; }
+    void init(GameAssets* _assets) { m_assets = _assets; m_edges.init(_assets); }
 
     int build(); //return spawnIndex
     void destroy();
@@ -45,4 +51,5 @@ public:
     int size() const { return m_grid.size; }
     int cellCount() const { return m_grid.size * m_grid.size; }
     float cellSize() const { return m_tuning.cellSize; }
+    float minCellThickness() const { return m_tuning.minCellThickness; }
 };

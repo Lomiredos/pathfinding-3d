@@ -278,7 +278,6 @@ void Enemy::UpdateVision(bool _show)
     int state = m_stateMachine->GetCurrentState();
     bool hunting = state == Direct || state == Attack;
     int range = hunting ? m_tuning.loseDist : m_tuning.spotDist;
-    int selfIndex = self->data->col + self->data->row * grid->size;
 
     XMFLOAT3 color = cornerColor(m_corner);
     float half = m_cellSize * m_tuning.visionTileSize / 2.f;
@@ -293,7 +292,7 @@ void Enemy::UpdateVision(bool _show)
             int index = col + row * grid->size;
             Node<GCell>* node = &grid->map[index];
 
-            if (grid->CanCross(selfIndex, index) == false || hasLineOfSight(node, range, hunting == false) == false)
+            if (hasLineOfSight(node, range, hunting == false) == false)
                 continue;
 
             float x = col * m_cellSize;

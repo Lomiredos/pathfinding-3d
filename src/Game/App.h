@@ -64,7 +64,7 @@ private:
         float voidHeight = -3.f;
         float lostDelay = 2.f;
         int particleCapacity = 2000;
-        float lightAmbient = 0.5f;
+        float lightAmbient = 1.f;
     };
 
     Tuning m_tuning;

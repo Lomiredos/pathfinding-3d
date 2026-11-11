@@ -22,7 +22,7 @@ void App::OnStart()
     m_font.Create(16);
     cpuEngine.GetParticleData()->Create(m_tuning.particleCapacity);
 
-    m_light.dir = {0.f, 1.f, 1.f};
+    m_light.dir = {0.f, 0.f, 0.f};
     m_light.ambient = m_tuning.lightAmbient;
     cpuDevice.SetLight(&m_light);
 

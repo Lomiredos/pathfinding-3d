@@ -1,4 +1,5 @@
 #include "cpu-render.h"
+#include "cpu_global.h"
 #include "pch.h"
 #include "GameAssets.h"
 
@@ -12,14 +13,14 @@ void GameAssets::load()
     buildQuestion();
     buildAnger();
 
-    groundTexture.Load("../../res/Game/vert.png");
-    groundMaterial.pTexture = &groundTexture;
-
     exitTexture.Load("../../res/Game/bleu.png");
     exitMaterial.pTexture = &exitTexture;
 
+    groundMaterial.color = cpu::ToColor(67, 161, 161);
 
     ringMaterial.lighting = CPU_LIGHTING_UNLIT;
+    edgeMaterial.lighting = CPU_LIGHTING_UNLIT;
+    groundMaterial.lighting = CPU_LIGHTING_UNLIT;
 }
 
 namespace

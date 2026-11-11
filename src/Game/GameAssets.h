@@ -10,12 +10,12 @@ struct GameAssets
     cpu_mesh question;
     cpu_mesh anger;
 
-    cpu_texture groundTexture;
     cpu_texture exitTexture;
 
     cpu_material groundMaterial;
     cpu_material exitMaterial;
     cpu_material ringMaterial;
+    cpu_material edgeMaterial;
 
     void load();
 
