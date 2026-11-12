@@ -175,9 +175,12 @@ void App::updateTransition(float _dt)
 
 void App::enterPause()
 {
+    float dt = cpuTime.delta;
     m_state = GameState::Pause;
     XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
     m_camera.neutralAt(cam);
+    m_camera.setTarget(cam);
+    m_camera.gameUpdate(dt, cam);
 
     m_Ui.EnableButton(RESUME_BUTTON);
 }
