@@ -45,8 +45,6 @@ void App::OnStart()
 void App::OnUpdate()
 {
     float dt = cpuTime.delta;
-    m_level.update(dt);
-    m_enemies.update(m_level, m_player->GetPosition());
 
     switch (m_state)
     {
@@ -55,15 +53,23 @@ void App::OnUpdate()
         break;
     case GameState::Collect:
         updateCollect(dt);
+        m_level.update(dt);
+        m_enemies.update(m_level, m_player->GetPosition());
         break;
     case GameState::Escape:
         updateEscape(dt);
+        m_level.update(dt);
+        m_enemies.update(m_level, m_player->GetPosition());
         break;
     case GameState::Lost:
         updateLost(dt);
+        m_level.update(dt);
+        m_enemies.update(m_level, m_player->GetPosition());
         break;
     case GameState::Transition:
         updateTransition(dt);
+        m_level.update(dt);
+        m_enemies.update(m_level, m_player->GetPosition());
         break;
     }
 

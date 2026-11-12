@@ -20,11 +20,11 @@ void Ui::Update()
     cpu_engine* engine = &cpuEngine;
     XMFLOAT2 cursorPos;
     engine->GetCursor(cursorPos);
-
+    
     for (auto button : m_buttons)
     {
+        if (cpuInput.IsLeftPressed())
+            button->onClick(cursorPos.x, cursorPos.y);
         button->Update(cursorPos.x, cursorPos.y);
     }
-
-
 }

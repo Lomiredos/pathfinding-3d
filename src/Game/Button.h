@@ -15,7 +15,7 @@ public:
 
     void Update(float _x, float _y);
     void Place(float _x, float _y, float _z);
-    void onClick() { m_callBack(); }
+    void onClick(float _x, float _y);
 
 };
 
