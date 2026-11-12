@@ -1,25 +1,26 @@
 #include "pch.h"
 #include "Ui.h"
+#include "GameAssets.h"
+#include "TextTexture.h"
 
-Ui::Ui()
+void Ui::init(GameAssets* _assets)
 {
-    cpu_mesh* mesh = new cpu_mesh();
-    mesh->CreateCube();
-    cpu_material* mat = new cpu_material();
-
-    cpu_mesh* meshRed = new cpu_mesh();
-    meshRed->CreateCube();
-    cpu_material* matRed = new cpu_material();
-
-    cpu_mesh* meshGreen = new cpu_mesh();
-    meshGreen->CreateCube();
-    cpu_material* matGreen = new cpu_material();
-
     std::function<void()> callbackPlay = []()
         {
             App::GetInstance().enterCollect();
         };
-    Button* buttonPlay = new Button(meshGreen, matGreen, callbackPlay,PLAY_BUTTON);
+
+    m_font.Create(16);
+
+    TextureUtils::createTextureWithText(&m_playText, &m_font, "   Play   ");
+    TextureUtils::createTextureWithText(&m_quitText, &m_font, "   Quit   ");
+    TextureUtils::createTextureWithText(&m_resumeText, &m_font, " Resume ");
+
+    m_playMat.pTexture = &m_playText;
+    m_quitMat.pTexture = &m_quitText;
+    m_resumeMat.pTexture = &m_resumeText;
+
+    Button* buttonPlay = new Button(_assets->cube, m_playMat, callbackPlay, PLAY_BUTTON);
     buttonPlay->m_entity->pMaterial->color = CPU_GREEN;
     buttonPlay->Place(0.0f, 10.0f, 20.0f);
     m_buttons.push_back(buttonPlay);
@@ -28,7 +29,7 @@ Ui::Ui()
         {
             App::GetInstance().enterCollect();
         };
-    Button* buttonResume = new Button(mesh, mat, callbackResume, RESUME_BUTTON);
+    Button* buttonResume = new Button(_assets->cube, m_resumeMat, callbackResume, RESUME_BUTTON);
     buttonResume->Place(0.0f, 7.5f, 20.0f);
     m_buttons.push_back(buttonResume);
     DisableButton(RESUME_BUTTON);
@@ -37,21 +38,20 @@ Ui::Ui()
         {
             cpuEngine.Quit();
         };
-    Button* buttonQuit = new Button(meshRed, matRed, callbackQuit, QUIT_BUTTON);
+    Button* buttonQuit = new Button(_assets->cube, m_quitMat, callbackQuit, QUIT_BUTTON);
     buttonQuit->m_entity->pMaterial->color = CPU_RED;
     buttonQuit->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonQuit);
 
-    Button* buttonScore = new Button(mesh, mat, []() {}, SCORE_UI);
+    Button* buttonScore = new Button(_assets->cube, m_quitMat, []() {}, SCORE_UI);
     buttonScore->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonScore);
     DisableButton(SCORE_UI);
 
-    Button* buttonLevel = new Button(mesh, mat, []() {}, LEVEL_UI);
+    Button* buttonLevel = new Button(_assets->cube, m_quitMat, []() {}, LEVEL_UI);
     buttonLevel->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonLevel);
     DisableButton(LEVEL_UI);
-
 }
 
 void Ui::DisableButton(int _id)

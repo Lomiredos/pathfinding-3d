@@ -30,6 +30,7 @@ void App::OnStart()
     m_treats.init(&m_assets);
     m_exit.init(&m_assets);
     m_enemies.init(&m_assets);
+    m_ui.init(&m_assets);
 
     int spawn = m_level.build();
     m_treats.spawnOnFloor(m_level);
@@ -103,12 +104,12 @@ void App::MyPixelShader(cpu_ps_io& io)
 
 void App::updatePause(float _dt)
 {
-    m_Ui.Update();
+    m_ui.Update();
 }
 
 void App::updateStart(float _dt)
 {
-    m_Ui.Update();
+    m_ui.Update();
 }
 
 void App::updateCollect(float _dt)
@@ -118,7 +119,7 @@ void App::updateCollect(float _dt)
     movePlayer(_dt);
     collectTreat();
 
-    m_Ui.Update();
+    m_ui.Update();
 
     cpu_input& input = cpuInput.GetInstance();
     cpu_camera* cam = cpuEngine.GetCamera();
@@ -197,12 +198,12 @@ void App::enterPause()
 {
     m_state = GameState::Pause;
 
-    m_Ui.EnableButton(RESUME_BUTTON);
-    m_Ui.EnableButton(QUIT_BUTTON);
+    m_ui.EnableButton(RESUME_BUTTON);
+    m_ui.EnableButton(QUIT_BUTTON);
 
-    m_Ui.DisableButton(PLAY_BUTTON);
-    m_Ui.DisableButton(SCORE_UI);
-    m_Ui.DisableButton(LEVEL_UI);
+    m_ui.DisableButton(PLAY_BUTTON);
+    m_ui.DisableButton(SCORE_UI);
+    m_ui.DisableButton(LEVEL_UI);
 
     XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
     m_camera.neutralAt(cam);
@@ -220,9 +221,9 @@ void App::enterCollect()
 {
     m_state = GameState::Collect;
 
-    m_Ui.DisableButton(PLAY_BUTTON);
-    m_Ui.DisableButton(RESUME_BUTTON);
-    m_Ui.DisableButton(QUIT_BUTTON);
+    m_ui.DisableButton(PLAY_BUTTON);
+    m_ui.DisableButton(RESUME_BUTTON);
+    m_ui.DisableButton(QUIT_BUTTON);
 
     //m_Ui.EnableButton(SCORE_UI);
     //m_Ui.EnableButton(LEVEL_UI);

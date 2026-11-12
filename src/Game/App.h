@@ -10,7 +10,7 @@
 #include "LevelTransition.h"
 #include "Player.h"
 #include "TreatField.h"
-#include "UI.h"
+#include "Ui.h"
 
 enum class GameState
 {
@@ -87,8 +87,8 @@ private:
     ExitPortal m_exit;
     GameCamera m_camera;
     GameInput m_input;
-    Ui m_Ui;
-     LevelTransition m_transition;
+    Ui m_ui;
+    LevelTransition m_transition;
     EnemyManager m_enemies;
     Player* m_player = nullptr;
 

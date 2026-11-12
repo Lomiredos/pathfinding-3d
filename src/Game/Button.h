@@ -10,7 +10,7 @@ private:
     int m_id;
 
 public:
-    Button(cpu_mesh* _mesh, cpu_material* _mat, std::function<void()> _func, int _id);
+    Button(cpu_mesh& _mesh, cpu_material& _mat, std::function<void()> _func, int _id);
     cpu_entity* m_entity;
     bool m_isEnabled = true;
 

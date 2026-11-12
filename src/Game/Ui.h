@@ -1,5 +1,6 @@
 #pragma once
 #include "Button.h"
+#include "GameAssets.h"
 #include <vector>
 
 #define PLAY_BUTTON    0
@@ -8,14 +9,25 @@
 #define SCORE_UI       3
 #define LEVEL_UI       4
 
+class GameAssets;
 
 class Ui
 {
 private:
     std::vector<Button*> m_buttons;
 
+    cpu_font m_font;
+    cpu_texture m_playText;
+    cpu_texture m_quitText;
+    cpu_texture m_resumeText;
+    cpu_material m_playMat;
+    cpu_material m_quitMat;
+    cpu_material m_resumeMat;
+
 public:
-    Ui();
+    Ui() {}
+
+    void init(GameAssets* _assets);
 
     void DisableButton(int _id);
     void EnableButton(int _id);

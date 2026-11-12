@@ -1,12 +1,12 @@
 #include "pch.h"
 #include "Button.h"
 
-Button::Button(cpu_mesh* _mesh, cpu_material* _mat, std::function<void()> _func, int _id)
+Button::Button(cpu_mesh& _mesh, cpu_material& _mat, std::function<void()> _func, int _id)
 {
     m_entity = cpuEngine.CreateEntity();
 
-    m_entity->pMesh = _mesh;
-    m_entity->pMaterial = _mat;
+    m_entity->pMesh = &_mesh;
+    m_entity->pMaterial = &_mat;
     m_entity->transform.sca.x = 10.0f;
     m_entity->transform.sca.z = 0.4f;
     m_callBack = _func;
