@@ -91,6 +91,7 @@ void App::MyPixelShader(cpu_ps_io& io)
 
 void App::updateStart(float _dt)
 {
+    m_Ui.Update();
 }
 
 void App::updateCollect(float _dt)

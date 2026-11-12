@@ -81,14 +81,14 @@ private:
     GameCamera m_camera;
     GameInput m_input;
     Ui m_Ui;
-    LevelTransition m_transition;
+     LevelTransition m_transition;
     EnemyManager m_enemies;
     Player* m_player = nullptr;
 
     cpu_font m_font;
     cpu_light m_light;
 
-    GameState m_state = GameState::Collect;
+    GameState m_state = GameState::Start;
     int m_score = 0;
     int m_levelNumber = 1;
     float m_lostTimer = 0.f;

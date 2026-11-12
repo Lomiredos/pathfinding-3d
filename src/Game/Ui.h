@@ -11,7 +11,6 @@ private:
     
 public:
     Ui();
-
     void Update();
 
 
