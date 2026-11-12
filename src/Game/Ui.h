@@ -8,6 +8,8 @@
 #define QUIT_BUTTON    2
 #define SCORE_UI       3
 #define LEVEL_UI       4
+#define PLAY_AGAIN_BUTTON 5
+#define GAME_OVER_INFO 6
 
 class GameAssets;
 
@@ -28,6 +30,11 @@ private:
     cpu_texture m_levelText;
     cpu_material m_scoreMat;
     cpu_material m_levelMat;
+
+    cpu_texture m_playAgainText;
+    cpu_texture m_gameOverText;
+    cpu_material m_playAgainMat;
+    cpu_material m_gameOverMat;
     int m_shownScore = -1;
     int m_shownLevel = -1;
 
@@ -42,6 +49,8 @@ public:
     void EnableButton(int _id);
     void Update();
     void UpdateHud(int _score, int _level);
+    void ShowGameOver(int _score, int _level);
+    void HideGameOver();
 
 };
 

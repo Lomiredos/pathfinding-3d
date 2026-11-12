@@ -19,6 +19,7 @@ enum class GameState
     Collect,
     Escape,
     Lost,
+    GameOver,
     Transition
 };
 
@@ -45,6 +46,7 @@ public:
     void enterEscape();
     void enterLost();
     void enterTransition();
+    void enterGameOver();
     void restart();
 
 private:

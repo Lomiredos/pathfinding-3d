@@ -55,6 +55,7 @@ void App::OnUpdate()
         updatePause(dt);
         break;
     case GameState::Start:
+    case GameState::GameOver:
         updateStart(dt);
         break;
     case GameState::Collect:
@@ -93,7 +94,7 @@ void App::OnRender(int pass)
 {
     if (pass != CPU_PASS_UI_END)
         return;
-    if (m_state == GameState::Pause || m_state == GameState::Start)
+    if (m_state == GameState::Pause || m_state == GameState::Start || m_state == GameState::GameOver)
         return;
     drawHud();
 }
@@ -183,7 +184,7 @@ void App::updateLost(float _dt)
 
     m_lostTimer += _dt;
     if (m_lostTimer >= m_tuning.lostDelay)
-        restart();
+        enterGameOver();
 }
 
 void App::updateTransition(float _dt)
@@ -225,6 +226,7 @@ void App::enterCollect()
     m_ui.DisableButton(PLAY_BUTTON);
     m_ui.DisableButton(RESUME_BUTTON);
     m_ui.DisableButton(QUIT_BUTTON);
+    m_ui.HideGameOver();
 
     m_ui.EnableButton(SCORE_UI);
     m_ui.EnableButton(LEVEL_UI);
@@ -262,6 +264,16 @@ void App::enterTransition()
     m_transition.start();
 }
 
+void App::enterGameOver()
+{
+    m_state = GameState::GameOver;
+    m_camera.shake().stop();
+    m_ui.ShowGameOver(m_score, m_levelNumber);
+
+    XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
+    m_camera.neutralAt(cam);
+}
+
 void App::restart()
 {
     m_exit.close();
@@ -283,6 +295,8 @@ void App::restart()
 
 void App::handleUiInput()
 {
+    if (m_state == GameState::GameOver)
+        return;
     if (cpuInput.vi.IsKeyPressed('T'))
         enterPause();
 }

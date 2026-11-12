@@ -56,19 +56,62 @@ void Ui::init(GameAssets* _assets)
     m_buttons.push_back(buttonLevel);
     DisableButton(LEVEL_UI);
 
+    TextureUtils::createTextureWithText(&m_playAgainText, &m_font, " Play again ");
+    m_playAgainMat.pTexture = &m_playAgainText;
+    m_playAgainMat.color = CPU_GREEN;
+    m_gameOverMat.pTexture = &m_gameOverText;
+
+    std::function<void()> callbackPlayAgain = []()
+        {
+            App::GetInstance().restart();
+            App::GetInstance().enterCollect();
+        };
+    Button* buttonPlayAgain = new Button(_assets->cube, m_playAgainMat, callbackPlayAgain, PLAY_AGAIN_BUTTON);
+    buttonPlayAgain->Place(0.0f, 7.5f, 20.0f);
+    m_buttons.push_back(buttonPlayAgain);
+    DisableButton(PLAY_AGAIN_BUTTON);
+
+    Button* gameOverInfo = new Button(_assets->cube, m_gameOverMat, []() {}, GAME_OVER_INFO);
+    gameOverInfo->m_entity->transform.sca.y = 2.0f;
+    gameOverInfo->Place(0.0f, 10.5f, 20.0f);
+    m_buttons.push_back(gameOverInfo);
+    DisableButton(GAME_OVER_INFO);
+
     UpdateHud(0, 1);
+}
+
+void Ui::ShowGameOver(int _score, int _level)
+{
+    char text[64];
+    snprintf(text, sizeof(text), "   Perdu !   \n Score : %d \n Niveau : %d ", _score, _level);
+    TextureUtils::createTextureWithText(&m_gameOverText, &m_font, text, CPU_TEXT_CENTER);
+    TextureUtils::fillBackground(&m_gameOverText, 40, 50, 110);
+
+    DisableButton(SCORE_UI);
+    DisableButton(LEVEL_UI);
+    EnableButton(GAME_OVER_INFO);
+    EnableButton(PLAY_AGAIN_BUTTON);
+    EnableButton(QUIT_BUTTON);
+}
+
+void Ui::HideGameOver()
+{
+    DisableButton(GAME_OVER_INFO);
+    DisableButton(PLAY_AGAIN_BUTTON);
 }
 
 void Ui::DisableButton(int _id)
 {
     m_buttons[_id]->m_isEnabled = false;
     m_buttons[_id]->m_entity->visible = false;
+    m_buttons[_id]->m_entity->active = false;
 }
 
 void Ui::EnableButton(int _id)
 {
     m_buttons[_id]->m_isEnabled = true;
     m_buttons[_id]->m_entity->visible = true;
+    m_buttons[_id]->m_entity->active = true;
 }
 
 void Ui::Update()
