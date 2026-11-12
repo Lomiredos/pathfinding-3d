@@ -31,7 +31,7 @@ bool GameInput::wantToDash() const
 {
     cpu_input& input = cpuInput.GetInstance();
 
-    return input.xi.IsButtonPressed(CPU_XINPUT_B) || input.xi.IsButton(CPU_XINPUT_B);
+    return input.xi.IsButtonPressed(CPU_XINPUT_B) || input.xi.IsButton(CPU_XINPUT_B) || input.vi.IsKey('E');
 }
 
 int GameInput::readCameraRotation() 

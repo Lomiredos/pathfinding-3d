@@ -2,7 +2,8 @@
 
 struct cpu_entity : public cpu_object
 {
-public:
+
+	public:
 	cpu_mesh* pMesh;
 	cpu_transform transform;
 	XMFLOAT3 view;

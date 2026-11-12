@@ -7,7 +7,7 @@ StateMachine<T>::StateMachine(T* owner, int stateCount)
 {
     mOwner = owner;
     mCurrentState = -1;
-    mActions.resize(stateCount);
+    mActions.resize(stateCount, nullptr);
 }
 
 template<typename T>
@@ -20,7 +20,10 @@ StateMachine<T>::~StateMachine()
 template<typename T>
 void StateMachine<T>::SetState(int state)
 {
-    if (mCurrentState > 0 && mCurrentState < mActions.size())
+    if (state < 0 || state >= (int)mActions.size() || mActions[state] == nullptr)
+        return;
+
+    if (mCurrentState >= 0)
         mActions[mCurrentState]->OnEnd(mOwner);
 
     mCurrentState = state;
@@ -46,10 +49,10 @@ template<typename T>
 template<typename U>
 U* StateMachine<T>::CreateAction(int state)
 {
-    _ASSERT(state >= 0 && state < mActions.size());
-    _ASSERT(mActions[state] == nullptr);
-
     static_assert(std::is_base_of<Action<T>, U>::value, "U must derive from Action<T>");
+
+    if (state < 0 || state >= (int)mActions.size() || mActions[state] != nullptr)
+        return nullptr;
 
     U* pAction = new U();
 

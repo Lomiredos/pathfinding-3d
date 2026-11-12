@@ -13,6 +13,8 @@ private:
         float height = 15.f;
         float baseFOV = 0.7f;
         float dashFOV = 1000.f;
+        float followHeight = 10.f;
+        float followDistance = 10.f;
     };
 
     Tuning m_tuning;

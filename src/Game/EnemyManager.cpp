@@ -3,49 +3,51 @@
 
 #include <cmath>
 
-void EnemyManager::spawn(const Level& _level)
+void EnemyManager::spawn(Level& _level)
 {
+    if (m_agents == nullptr)
+        m_agents = new AgentManager<GCell>(_level.grid());
+
     for (int i = 0; i < m_tuning.count; i++)
     {
         Enemy* enemy = new Enemy;
-        enemy->CreateEnemy(_level.cellSize());
+        enemy->CreateEnemy(_level, i, m_assets, m_agents);
         m_enemies.push_back(enemy);
     }
 }
 
-void EnemyManager::update(Level& _level, const XMFLOAT3 _playerPos)
+void EnemyManager::update(Level& _level, const Player& _player)
 {
-    for (Enemy* enemy : m_enemies) {
-        XMFLOAT3 enemyPos = enemy->GetEntity()->transform.pos;
+    EnemyContext context;
+    context.playerNode = nodeAt(_level, _player.GetPosition());
 
-        if (_level.grid() == nullptr)
-            return;
+    std::vector<int> dropped = _level.takeDropped();
+    if (m_agents && dropped.empty() == false)
+        m_agents->collapse(dropped);
 
-        Node<GCell>* cell =  &_level.grid()->map[_playerPos.x + _playerPos.z *_level.size()];
-        Node<GCell>* enemycell = &_level.grid()->map[enemyPos.x + enemyPos.z * _level.size()];
-        Node<GCell>* end = pf::GetPath(cell, enemycell);
+    for (Enemy* enemy : m_enemies)
+        enemy->Update(context);
 
-        for (int i = 0; i < enemy->GetSpotDist();i++) {
-            if (end->data->height > cell->data->height) {
-                enemy->BackToPatrol();
-                enemy->Update();
-                followGround(*enemy, _level);
-                return;
-            }
-            if (end->from != nullptr) {
-                end = end->from;
-                continue;
-            }
-            enemy->Target(cell);
-            enemy->Update();
-            followGround(*enemy, _level);
-            return;
-        }
+    if (m_agents)
+        m_agents->update(cpuTime.delta);
 
-        enemy->BackToPatrol();
-        enemy->Update();
+    for (Enemy* enemy : m_enemies)
+    {
+        enemy->SyncFromAgent();
         followGround(*enemy, _level);
+        enemy->UpdateMarks();
+        enemy->UpdateVision(m_showVision);
     }
+}
+
+Node<GCell>* EnemyManager::nodeAt(Level& _level, const XMFLOAT3& _pos)
+{
+    int col = (int)std::lround(_pos.x / _level.cellSize());
+    int row = (int)std::lround(_pos.z / _level.cellSize());
+    if (col < 0 || col >= _level.size() || row < 0 || row >= _level.size())
+        return nullptr;
+
+    return &_level.grid()->map[col + row * _level.size()];
 }
 
 void EnemyManager::clear()
@@ -53,13 +55,18 @@ void EnemyManager::clear()
     for (Enemy* enemy : m_enemies)
     {
         cpuEngine.Release(enemy->GetEntity());
-        enemy->Delete();
+        cpuEngine.Release(enemy->GetAlertEntity());
+        cpuEngine.Release(enemy->GetQuestionEntity());
+        cpuEngine.Release(enemy->GetAngerEntity());
+        cpuEngine.Release(enemy->GetVisionEntity());
         delete enemy;
     }
     m_enemies.clear();
+    if (m_agents)
+        m_agents->clear();
 }
 
-void EnemyManager::respawn(const Level& _level)
+void EnemyManager::respawn(Level& _level)
 {
     clear();
     spawn(_level);
@@ -74,4 +81,29 @@ void EnemyManager::followGround(Enemy& _enemy, const Level& _level)
         return;
 
     pos.y = _level.cell(col + row * _level.size()).top() + m_tuning.radius;
+}
+
+bool EnemyManager::touches(const XMFLOAT3& _pos) const
+{
+    for (Enemy* enemy : m_enemies)
+    {
+        const XMFLOAT3& pos = enemy->GetEntity()->transform.pos;
+        float dx = pos.x - _pos.x;
+        float dz = pos.z - _pos.z;
+
+        if (std::fabs(pos.y - _pos.y) > m_tuning.killHeight)
+            continue;
+
+        if (dx * dx + dz * dz < m_tuning.killDist * m_tuning.killDist)
+            return true;
+    }
+    return false;
+}
+
+void EnemyManager::hearNoise(Level& _level, const XMFLOAT3& _pos)
+{
+    Node<GCell>* source = nodeAt(_level, _pos);
+
+    for (Enemy* enemy : m_enemies)
+        enemy->HearNoise(source);
 }

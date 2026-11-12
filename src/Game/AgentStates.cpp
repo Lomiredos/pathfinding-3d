@@ -1,80 +1,98 @@
 #include "pch.h"
 #include "AgentStates.h"
-#include "../LightEngine/Vector.h"
-#include "App.h"
+#include "Enemy.h"
 
-void PatrolState::OnStart(Agent<GCell>* pOwner)
+bool PlayerSpottedCondition::OnTest(Enemy* owner)
 {
-    pOwner->SetPatrol(true);
-
+    return owner->IsPlayerSpotted();
 }
 
-void PatrolState::OnUpdate(Agent<GCell>* pOwner)
+bool PlayerLostCondition::OnTest(Enemy* owner)
 {
-    if (pOwner->GetPathList().empty()) {
-
-        pOwner->InvertStepList();
-
-        auto heightComp = [](const Node<GCell>* _a, const Node<GCell>* _b)
-            {
-                return std::fabs(_a->data->height - _b->data->height) * 10000 + ((_a->data->col != _b->data->col && _a->data->row != _b->data->row) ? sqrt(2) : 1.f);
-            };
-        pOwner->RecalculPath(pOwner->GetStepList().front(), pOwner->GetStepList().back(), heightComp, App::GetInstance().GetGrid(), App::GetInstance().GetGrid()->size, false);
-    }
-    pOwner->PopFront();
-}
-void PatrolState::OnEnd(Agent<GCell>* pOwner)
-{
+    return owner->IsPlayerLost();
 }
 
-bool PatrolCondition::OnTest(Agent<GCell>* owner)
+bool NoiseHeardCondition::OnTest(Enemy* owner)
 {
-    if (owner->m_patrol == false)
-        return true;
+    return owner->IsNoiseHeard();
+}
 
-    return false;
+bool SearchDoneCondition::OnTest(Enemy* owner)
+{
+    return owner->IsSearchDone();
+}
+
+bool PlayerInRangeCondition::OnTest(Enemy* owner)
+{
+    return owner->IsPlayerInRange();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-void DirectState::OnStart(Agent<GCell>* pOwner)
+void PatrolState::OnStart(Enemy* pOwner)
 {
-
+    pOwner->StartPatrol();
 }
 
-void DirectState::OnUpdate(Agent<GCell>* pOwner)
+void PatrolState::OnUpdate(Enemy* pOwner)
 {
-
-}
-void DirectState::OnEnd(Agent<GCell>* pOwner)
-{
+    pOwner->FollowPatrol();
 }
 
-bool DirectCondition::OnTest(Agent<GCell>* owner)
+void PatrolState::OnEnd(Enemy* pOwner)
 {
-    return false;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-void AttackState::OnStart(Agent<GCell>* pOwner)
+void DirectState::OnStart(Enemy* pOwner)
 {
-
+    pOwner->StartChase();
 }
 
-void AttackState::OnUpdate(Agent<GCell>* pOwner)
+void DirectState::OnUpdate(Enemy* pOwner)
 {
-
-}
-void AttackState::OnEnd(Agent<GCell>* pOwner)
-{
+    pOwner->Chase();
 }
 
-bool AttackCondition::OnTest(Agent<GCell>* owner)
+void DirectState::OnEnd(Enemy* pOwner)
 {
-    return false;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+
+void InvestigateState::OnStart(Enemy* pOwner)
+{
+    pOwner->StartInvestigate();
+}
+
+void InvestigateState::OnUpdate(Enemy* pOwner)
+{
+    pOwner->InvestigateArea();
+}
+
+void InvestigateState::OnEnd(Enemy* pOwner)
+{
+}
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+
+void AttackState::OnStart(Enemy* pOwner)
+{
+}
+
+void AttackState::OnUpdate(Enemy* pOwner)
+{
+}
+
+void AttackState::OnEnd(Enemy* pOwner)
+{
 }

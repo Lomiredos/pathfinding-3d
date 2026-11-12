@@ -6,14 +6,17 @@
 int Level::build()
 {
     m_grid.setMaxHeight(m_tuning.maxStepHeight);
+    placeStairs();
     int spawn = findFloorNear(m_grid.size / 2, m_grid.size / 2);
     m_grid.connectAll(spawn);
     createCellEntities();
+    m_edges.build(*this);
     return spawn;
 }
 
 void Level::destroy()
 {
+    m_edges.destroy();
     for (Node<GCell>& node : m_grid.map)
     {
         cpuEngine.Release(node.data->entity);
@@ -25,6 +28,7 @@ void Level::destroy()
 int Level::rebuild()
 {
     destroy();
+    m_dropped.clear();
     m_grid = Grid<GCell>(m_grid.size);
     return build();
 }
@@ -33,6 +37,36 @@ void Level::update(float _dt)
 {
     for (Node<GCell>& node : m_grid.map)
         node.data->update(_dt);
+}
+
+void Level::placeStairs()
+{
+    std::vector<int> stairs;
+    for (int row = 1; row < m_grid.size - 1; row++)
+        for (int col = 1; col < m_grid.size - 1; col++)
+            if (isStair(col, row) && (float)rand() / (RAND_MAX + 1.f) < m_tuning.stairChance)
+                stairs.push_back(col + row * m_grid.size);
+
+    for (int i : stairs)
+        cell(i).height = m_tuning.stairHeight;
+
+    m_grid.resetNeighbors();
+}
+
+bool Level::isStair(int _col, int _row) const
+{
+    auto heightAt = [&](int _c, int _r) { return cell(_c + _r * m_grid.size).height; };
+
+    if (heightAt(_col, _row) != 1.f)
+        return false;
+
+    float west = heightAt(_col - 1, _row);
+    float east = heightAt(_col + 1, _row);
+    float south = heightAt(_col, _row - 1);
+    float north = heightAt(_col, _row + 1);
+
+    return (west == 0.f && east == 1.f) || (east == 0.f && west == 1.f)
+        || (south == 0.f && north == 1.f) || (north == 0.f && south == 1.f);
 }
 
 void Level::createCellEntities()
@@ -56,6 +90,8 @@ void Level::createCellEntities()
 void Level::drop(int _index, float _speed)
 {
     cell(_index).vel = { 0.f, -_speed, 0.f };
+    m_dropped.push_back(_index);
+    m_edges.build(*this);
 }
 
 void Level::dropAll(float _minSpeed, float _maxSpeed)
@@ -65,8 +101,10 @@ void Level::dropAll(float _minSpeed, float _maxSpeed)
         if (cell(i).vel.y != 0.f)
             continue;
         float t = (float)rand() / RAND_MAX;
-        drop(i, _minSpeed + (_maxSpeed - _minSpeed) * t);
+        cell(i).vel = { 0.f, -(_minSpeed + (_maxSpeed - _minSpeed) * t), 0.f };
+        m_dropped.push_back(i);
     }
+    m_edges.build(*this);
 }
 
 int Level::findFloorNear(int _col, int _row) const

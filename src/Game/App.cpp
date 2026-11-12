@@ -22,13 +22,14 @@ void App::OnStart()
     m_font.Create(16);
     cpuEngine.GetParticleData()->Create(m_tuning.particleCapacity);
 
-    m_light.dir = {0.f, 1.f, 1.f};
+    m_light.dir = {0.f, 0.f, 0.f};
     m_light.ambient = m_tuning.lightAmbient;
     cpuDevice.SetLight(&m_light);
 
     m_level.init(&m_assets);
     m_treats.init(&m_assets);
     m_exit.init(&m_assets);
+    m_enemies.init(&m_assets);
 
     int spawn = m_level.build();
     m_treats.spawnOnFloor(m_level);
@@ -113,7 +114,6 @@ void App::updateCollect(float _dt)
 {
     handlePlayerInput();
     handleCheatInput();
-    m_camera.gameUpdate(_dt, m_player->GetPosition());
     movePlayer(_dt);
     collectTreat();
 
@@ -125,39 +125,56 @@ void App::updateCollect(float _dt)
         cam->fov = 1.0f;
     if (input.vi.IsKeyPressed('M'))
         cam->fov = 0.1f;
+    if (input.vi.IsKeyPressed('V'))
+        m_enemies.toggleVision();
 
-    if (m_player->isDashing() || m_player->isStun()) 
-        m_camera.shake().update(_dt);
-
-    if (m_player->haveCrash()) 
+    if (m_player->haveCrash())
+    {
         m_camera.shake().setAmplitude(0.6f, 1.8f);
-    
-    if (m_treats.isEmpty())
+        m_enemies.hearNoise(m_level, m_player->GetPosition());
+    }
+
+    if (m_player->isDashing() || m_player->isStun())
+        m_camera.shake().update(_dt);
+    else
+        m_camera.shake().stop();
+    m_camera.gameUpdate(_dt, m_player->GetPosition());
+
+    if (isCaught())
+        enterCaught();
+    else if (m_treats.isEmpty())
         enterEscape();
 }
 
 void App::updateEscape(float _dt)
 {
     handlePlayerInput();
-    m_camera.shake().update(_dt);
     movePlayer(_dt);
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
 
-    if (m_player->haveCrash()) 
+    if (m_player->haveCrash())
+    {
         m_camera.shake().setAmplitude(0.6f, 1.8f);
+        m_enemies.hearNoise(m_level, m_player->GetPosition());
+    }
+
+    m_camera.shake().update(_dt);
+    m_camera.gameUpdate(_dt, m_player->GetPosition());
 
     if (hasReachedExit())
         enterTransition();
     else if (hasFallenIntoVoid())
         enterLost();
+    else if (isCaught())
+        enterCaught();
 }
 
 void App::updateLost(float _dt)
 {
+    movePlayer(_dt);
     m_camera.shake().update(_dt);
     m_camera.gameUpdate(_dt, m_player->GetPosition());
-    movePlayer(_dt);
     m_exit.update(_dt, m_level);
     m_collapse.update(_dt, m_level);
 
@@ -216,6 +233,12 @@ void App::enterLost()
     m_state = GameState::Lost;
     m_lostTimer = 0.f;
     m_player->setLastDir(Direction::Count);
+}
+
+void App::enterCaught()
+{
+    m_camera.shake().setAmplitude(0.6f, 1.8f);
+    enterLost();
 }
 
 void App::enterTransition()
@@ -296,6 +319,11 @@ bool App::hasReachedExit() const
 bool App::hasFallenIntoVoid() const
 {
     return m_player->GetHeight() < m_tuning.voidHeight;
+}
+
+bool App::isCaught() const
+{
+    return m_enemies.touches(m_player->GetPosition());
 }
 
 void App::spawnPlayerAt(int _index)

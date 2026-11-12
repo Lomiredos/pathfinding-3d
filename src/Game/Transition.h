@@ -1,5 +1,6 @@
 #pragma once
 
+#include <type_traits>
 #include <vector>
 
 template<typename T>
@@ -14,6 +15,7 @@ protected:
 
 public:
     Transition(int transitionState) : mTransitionState(transitionState) {}
+    ~Transition();
 
     template<typename U>
     U* AddCondition(bool expected = true);
