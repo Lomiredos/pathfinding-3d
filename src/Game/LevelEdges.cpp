@@ -47,7 +47,13 @@ void LevelEdges::build(const Level& _level)
         }
     }
 
-    m_mesh.Optimize();
+    if (m_mesh.vertices.empty())
+    {
+        destroy();
+        return;
+    }
+
+    m_mesh.CalculateBoundingVolumes();
 
     if (m_entity == nullptr)
     {
