@@ -45,8 +45,13 @@ void App::OnUpdate()
 {
     float dt = cpuTime.delta;
 
+    handleUiInput();
+
     switch (m_state)
     {
+    case GameState::Pause:
+        updatePause(dt);
+        break;
     case GameState::Start:
         updateStart(dt);
         break;
@@ -94,10 +99,14 @@ void App::MyPixelShader(cpu_ps_io& io)
     io.color = io.p.color;
 }
 
+void App::updatePause(float _dt)
+{
+    m_Ui.Update();
+}
+
 void App::updateStart(float _dt)
 {
     m_Ui.Update();
-
 }
 
 void App::updateCollect(float _dt)
@@ -164,15 +173,20 @@ void App::updateTransition(float _dt)
     m_state = GameState::Collect;
 }
 
+void App::enterPause()
+{
+    m_state = GameState::Pause;
+    XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
+    m_camera.neutralAt(cam);
+
+    m_Ui.EnableButton(RESUME_BUTTON);
+}
+
 void App::enterStart()
 {
-    float dt = cpuTime.delta;
-
     m_state = GameState::Start;
-    XMFLOAT3 cam{0.0f, 0.0f, 0.0f};
-    m_camera.setTarget(cam);
-    m_camera.place();
-    //m_camera.gameUpdate(dt, cam);
+    XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
+    m_camera.neutralAt(cam);
 }
 
 void App::enterCollect()
@@ -225,12 +239,8 @@ void App::restart()
 
 void App::handleUiInput()
 {
-    if (m_input.isActionPressed())
-    {
-
-
-    }
-
+    if (cpuInput.vi.IsKeyPressed(' '))
+        enterPause();
 }
 
 void App::handlePlayerInput()

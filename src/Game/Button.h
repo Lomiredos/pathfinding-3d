@@ -6,12 +6,13 @@
 class Button
 {
 private:
-
     std::function<void()> m_callBack;
+    int m_id;
 
 public:
-    Button(cpu_mesh* _mesh, cpu_material* _mat, std::function<void()> _func);
+    Button(cpu_mesh* _mesh, cpu_material* _mat, std::function<void()> _func, int _id);
     cpu_entity* m_entity;
+    bool m_isEnabled = true;
 
     XMFLOAT2 GetPosition(float _x = 0.5f, float _y = 0.5f);
 

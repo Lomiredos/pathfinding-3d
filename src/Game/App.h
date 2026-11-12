@@ -15,6 +15,7 @@
 enum class GameState
 {
     Start,
+    Pause,
     Collect,
     Escape,
     Lost,
@@ -38,6 +39,7 @@ public:
 
     static void MyPixelShader(cpu_ps_io& io);
 
+    void enterPause();
     void enterStart();
     void enterCollect();
     void enterEscape();
@@ -46,6 +48,7 @@ public:
     void restart();
 
 private:
+    void updatePause(float _dt);
     void updateStart(float _dt);
     void updateCollect(float _dt);
     void updateEscape(float _dt);

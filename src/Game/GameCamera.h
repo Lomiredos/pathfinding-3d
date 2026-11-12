@@ -25,6 +25,8 @@ public:
     void exitUpdate(float _dt);
     void gameUpdate(float _dt, const XMFLOAT3& _playerPos);
     void place();
+    void neutralAt(const XMFLOAT3& _pos);
+
 
     void setTarget(const XMFLOAT3& _target) { m_target = _target; }
     const XMFLOAT3& target() const { return m_target; }

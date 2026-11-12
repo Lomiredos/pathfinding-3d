@@ -11,18 +11,39 @@ Ui::Ui()
         {
             App::GetInstance().enterCollect();
         };
-    Button* buttonPlay = new Button(mesh, mat, callbackPlay);
-    buttonPlay->Place(0.0f, 10.0f, -2.0f);
+    Button* buttonPlay = new Button(mesh, mat, callbackPlay,PLAY_BUTTON);
+    buttonPlay->Place(0.0f, 10.0f, 20.0f);
     m_buttons.push_back(buttonPlay);
+
+    std::function<void()> callbackResume = []()
+        {
+            App::GetInstance().enterCollect();
+        };
+    Button* buttonResume = new Button(mesh, mat, callbackResume, RESUME_BUTTON);
+    buttonResume->Place(0.0f, 7.5f, 20.0f);
+    buttonResume->m_isEnabled = false;
+    buttonResume->m_entity->visible = false;
+    m_buttons.push_back(buttonResume);
 
     std::function<void()> callbackQuit = []()
         {
             cpuEngine.Quit();
         };
-    Button* buttonQuit = new Button(mesh, mat, callbackQuit);
-    buttonQuit->Place(0.0f, 5.0f, -2.0f);
+    Button* buttonQuit = new Button(mesh, mat, callbackQuit, QUIT_BUTTON);
+    buttonQuit->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonQuit);
+}
 
+void Ui::DisableButton(int _id)
+{
+    m_buttons[_id]->m_isEnabled = false;
+    m_buttons[_id]->m_entity->visible = false;
+}
+
+void Ui::EnableButton(int _id)
+{
+    m_buttons[_id]->m_isEnabled = true;
+    m_buttons[_id]->m_entity->visible = true;
 }
 
 void Ui::Update()
@@ -34,13 +55,15 @@ void Ui::Update()
     bool click = cpuInput.IsActionPressed();
 
     cpu_ray ray;
-
     cpuEngine.GetCursorRay(ray);
     cpu_hit hit;
     cpu_entity* e = cpuEngine.HitEntity(hit, ray);
 
     for (auto button : m_buttons)
     {
+        if (button->m_isEnabled == false)
+            continue;
+
         button->Update(cursorPos.x, cursorPos.y);
 
         if (click == false) continue;
