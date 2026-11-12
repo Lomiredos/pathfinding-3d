@@ -59,22 +59,22 @@ void App::OnUpdate()
     case GameState::Collect:
         updateCollect(dt);
         m_level.update(dt);
-        m_enemies.update(m_level, m_player->GetPosition());
+        m_enemies.update(m_level, *m_player);
         break;
     case GameState::Escape:
         updateEscape(dt);
         m_level.update(dt);
-        m_enemies.update(m_level, m_player->GetPosition());
+        m_enemies.update(m_level, *m_player);
         break;
     case GameState::Lost:
         updateLost(dt);
         m_level.update(dt);
-        m_enemies.update(m_level, m_player->GetPosition());
+        m_enemies.update(m_level, *m_player);
         break;
     case GameState::Transition:
         updateTransition(dt);
         m_level.update(dt);
-        m_enemies.update(m_level, m_player->GetPosition());
+        m_enemies.update(m_level, *m_player);
         break;
     }
 
@@ -91,7 +91,8 @@ void App::OnRender(int pass)
 {
     if (pass != CPU_PASS_UI_END)
         return;
-
+    if (m_state == GameState::Pause || m_state == GameState::Start)
+        return;
     drawHud();
 }
 
@@ -194,15 +195,18 @@ void App::updateTransition(float _dt)
 
 void App::enterPause()
 {
-    float dt = cpuTime.delta;
     m_state = GameState::Pause;
-    XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
-    m_camera.neutralAt(cam);
-    
+
     m_Ui.EnableButton(RESUME_BUTTON);
+    m_Ui.EnableButton(QUIT_BUTTON);
+
     m_Ui.DisableButton(PLAY_BUTTON);
     m_Ui.DisableButton(SCORE_UI);
     m_Ui.DisableButton(LEVEL_UI);
+
+    XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
+    m_camera.neutralAt(cam);
+    
 }
 
 void App::enterStart()
@@ -215,10 +219,17 @@ void App::enterStart()
 void App::enterCollect()
 {
     m_state = GameState::Collect;
+
+    m_Ui.DisableButton(PLAY_BUTTON);
+    m_Ui.DisableButton(RESUME_BUTTON);
+    m_Ui.DisableButton(QUIT_BUTTON);
+
+    //m_Ui.EnableButton(SCORE_UI);
+    //m_Ui.EnableButton(LEVEL_UI);
+
     m_camera.setTarget(m_level.center());
     m_camera.place();
-    m_Ui.EnableButton(SCORE_UI);
-    m_Ui.EnableButton(LEVEL_UI);
+
 }
 
 void App::enterEscape()
@@ -270,7 +281,7 @@ void App::restart()
 
 void App::handleUiInput()
 {
-    if (cpuInput.vi.IsKeyPressed(' '))
+    if (cpuInput.vi.IsKeyPressed('t'))
         enterPause();
 }
 
@@ -334,6 +345,7 @@ void App::spawnPlayerAt(int _index)
 
 void App::drawHud()
 {
+
     std::string score = "Score : " + CPU_STR(m_score);
     std::string level = "Niveau : " + CPU_STR(m_levelNumber);
     cpuDevice.DrawText(&m_font, score.c_str(), 10, 10);
