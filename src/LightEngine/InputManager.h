@@ -9,7 +9,6 @@ class InputManager
     enum class State
     {
         None,
-
         Down,
         Held,
         Up,
