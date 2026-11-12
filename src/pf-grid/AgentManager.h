@@ -72,6 +72,7 @@ public:
     int agentAt(int _index) const { return inside(_index) ? m_occupant[_index] : -1; }
     const std::vector<GridAgent>& agents() const { return m_agents; }
     const GridAgent& agent(int _id) const { return m_agents[_id]; }
+    Grid<C>* grid() const { return m_grid; }
 };
 
 #include "AgentManager.inl"

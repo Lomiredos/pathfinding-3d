@@ -35,9 +35,10 @@ Enemy::~Enemy()
 void Enemy::CreateEnemy(const Level& _level, int _corner, GameAssets* _assets, AgentManager<GCell>* _agents)
 {
     m_agents = _agents;
+    m_grid = _agents->grid();
     m_cellSize = _level.cellSize();
     m_corner = _corner;
-    m_mesh.CreateSphere(0.5f, 5, 5, cornerColor(_corner));
+    m_mesh.CreateSphere(0.5f, 20, 20, cornerColor(_corner), cornerColor(_corner + 2));
 
     m_entity = cpuEngine.CreateEntity();
 
@@ -96,25 +97,23 @@ void Enemy::CreateEnemy(const Level& _level, int _corner, GameAssets* _assets, A
 
 void Enemy::generatePatrolPath(const Level& _level)
 {
-    Grid<GCell>* grid = App::GetInstance().GetGrid();
-
     int cornerCol = 0;
     int cornerRow = 0;
-    cornerCell(m_corner, grid->size, cornerCol, cornerRow);
+    cornerCell(m_corner, m_grid->size, cornerCol, cornerRow);
 
     int home = _level.findFloorNear(cornerCol, cornerRow);
 
     std::vector<int> candidates;
-    for (int i = 0; i < grid->size * grid->size; i++)
+    for (int i = 0; i < m_grid->size * m_grid->size; i++)
     {
-        if (grid->map[i].data->height == 0)
+        if (m_grid->map[i].data->height == 0)
             candidates.push_back(i);
     }
 
     auto cornerDist = [&](int _index)
     {
-        int col = _index % grid->size - cornerCol;
-        int row = _index / grid->size - cornerRow;
+        int col = _index % m_grid->size - cornerCol;
+        int row = _index / m_grid->size - cornerRow;
         return col * col + row * row;
     };
 
@@ -139,12 +138,12 @@ Node<GCell>* Enemy::CurrentNode() const
     if (m_agentId == -1)
         return nullptr;
 
-    return &App::GetInstance().GetGrid()->map[m_agents->agent(m_agentId).cell];
+    return &m_grid->map[m_agents->agent(m_agentId).cell];
 }
 
 int Enemy::indexOf(const Node<GCell>* _node) const
 {
-    return _node->data->col + _node->data->row * App::GetInstance().GetGrid()->size;
+    return _node->data->col + _node->data->row * m_grid->size;
 }
 
 void Enemy::SyncFromAgent()
@@ -153,7 +152,7 @@ void Enemy::SyncFromAgent()
         return;
 
     const GridAgent& agent = m_agents->agent(m_agentId);
-    int size = App::GetInstance().GetGrid()->size;
+    int size = m_grid->size;
 
     float col, row;
     agent.position(size, col, row);
@@ -204,8 +203,6 @@ bool Enemy::hasLineOfSight(Node<GCell>* _target, int _range, bool _useCone) cons
     if (_target == nullptr || self == nullptr)
         return false;
 
-    Grid<GCell>* grid = App::GetInstance().GetGrid();
-
     int distCol = _target->data->col - self->data->col;
     int distRow = _target->data->row - self->data->row;
 
@@ -230,7 +227,7 @@ bool Enemy::hasLineOfSight(Node<GCell>* _target, int _range, bool _useCone) cons
         int col = (int)std::lround(self->data->col + distCol * t);
         int row = (int)std::lround(self->data->row + distRow * t);
 
-        if (grid->map[col + row * grid->size].data->height > floorHeight)
+        if (m_grid->map[col + row * m_grid->size].data->height > floorHeight)
             return false;
     }
 
@@ -301,7 +298,6 @@ void Enemy::UpdateVision(bool _show)
         return;
     }
 
-    Grid<GCell>* grid = App::GetInstance().GetGrid();
     int state = m_stateMachine->GetCurrentState();
     bool hunting = state == Direct || state == Attack;
     int range = hunting ? m_tuning.loseDist : m_tuning.spotDist;
@@ -313,11 +309,11 @@ void Enemy::UpdateVision(bool _show)
     {
         for (int col = self->data->col - range; col <= self->data->col + range; col++)
         {
-            if (col < 0 || col >= grid->size || row < 0 || row >= grid->size)
+            if (col < 0 || col >= m_grid->size || row < 0 || row >= m_grid->size)
                 continue;
 
-            int index = col + row * grid->size;
-            Node<GCell>* node = &grid->map[index];
+            int index = col + row * m_grid->size;
+            Node<GCell>* node = &m_grid->map[index];
 
             if (hasLineOfSight(node, range, hunting == false) == false)
                 continue;
@@ -442,24 +438,23 @@ void Enemy::StartInvestigate()
     if (m_lastSeenNode == nullptr)
         return;
 
-    Grid<GCell>* grid = App::GetInstance().GetGrid();
     int centerCol = m_lastSeenNode->data->col;
     int centerRow = m_lastSeenNode->data->row;
-    int center = centerCol + centerRow * grid->size;
+    int center = centerCol + centerRow * m_grid->size;
 
     m_searchPoints.push_back(m_lastSeenNode);
 
-    std::vector<bool> reached = grid->floodFill(center);
+    std::vector<bool> reached = m_grid->floodFill(center);
 
     std::vector<int> candidates;
     for (int row = centerRow - m_tuning.searchRadius; row <= centerRow + m_tuning.searchRadius; row++)
     {
         for (int col = centerCol - m_tuning.searchRadius; col <= centerCol + m_tuning.searchRadius; col++)
         {
-            if (col < 0 || col >= grid->size || row < 0 || row >= grid->size)
+            if (col < 0 || col >= m_grid->size || row < 0 || row >= m_grid->size)
                 continue;
 
-            int index = col + row * grid->size;
+            int index = col + row * m_grid->size;
             if (index != center && reached[index])
                 candidates.push_back(index);
         }
@@ -468,7 +463,7 @@ void Enemy::StartInvestigate()
     for (int i = 0; i < m_tuning.searchPointCount && candidates.empty() == false; i++)
     {
         int pick = rand() % candidates.size();
-        m_searchPoints.push_back(&grid->map[candidates[pick]]);
+        m_searchPoints.push_back(&m_grid->map[candidates[pick]]);
 
         candidates[pick] = candidates.back();
         candidates.pop_back();
@@ -498,6 +493,13 @@ void Enemy::InvestigateArea()
 
     if (m_agents->agent(m_agentId).state == GridAgent::State::Idle)
     {
+        if (m_agents->reached(m_agentId) == false)
+        {
+            m_searchPoints.pop_front();
+            m_searchNode = nullptr;
+            return;
+        }
+
         const float lookOffsets[] = {-XM_PIDIV2, 0.f, XM_PIDIV2};
         const int lookCount = 3;
 

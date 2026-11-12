@@ -74,6 +74,7 @@ private:
     int m_lookStep = -1;
 
     AgentManager<GCell>* m_agents = nullptr;
+    Grid<GCell>* m_grid = nullptr;
     int m_agentId = -1;
     std::vector<int> m_patrolRoute;
     StateMachine<Enemy>* m_stateMachine = nullptr;
