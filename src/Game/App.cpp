@@ -179,10 +179,11 @@ void App::enterPause()
     m_state = GameState::Pause;
     XMFLOAT3 cam{ 0.0f, 7.5f, 10.0f };
     m_camera.neutralAt(cam);
-    m_camera.setTarget(cam);
-    m_camera.gameUpdate(dt, cam);
-
+    
     m_Ui.EnableButton(RESUME_BUTTON);
+    m_Ui.DisableButton(PLAY_BUTTON);
+    m_Ui.DisableButton(SCORE_UI);
+    m_Ui.DisableButton(LEVEL_UI);
 }
 
 void App::enterStart()
@@ -197,6 +198,8 @@ void App::enterCollect()
     m_state = GameState::Collect;
     m_camera.setTarget(m_level.center());
     m_camera.place();
+    m_Ui.EnableButton(SCORE_UI);
+    m_Ui.EnableButton(LEVEL_UI);
 }
 
 void App::enterEscape()

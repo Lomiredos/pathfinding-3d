@@ -28,7 +28,6 @@ public:
     void update(float _dt);
 
     void setDuration(float _duration) { m_duration = _duration; }
-    void setAngle(float _angle) { m_angle = _angle; }
     void resetDuration() { m_duration = m_tuning.baseDuration; }
 
     float angle() const { return m_angle; }

@@ -21,9 +21,8 @@ Ui::Ui()
         };
     Button* buttonResume = new Button(mesh, mat, callbackResume, RESUME_BUTTON);
     buttonResume->Place(0.0f, 7.5f, 20.0f);
-    buttonResume->m_isEnabled = false;
-    buttonResume->m_entity->visible = false;
     m_buttons.push_back(buttonResume);
+    DisableButton(RESUME_BUTTON);
 
     std::function<void()> callbackQuit = []()
         {
@@ -32,6 +31,17 @@ Ui::Ui()
     Button* buttonQuit = new Button(mesh, mat, callbackQuit, QUIT_BUTTON);
     buttonQuit->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonQuit);
+
+    Button* buttonScore = new Button(mesh, mat, []() {}, SCORE_UI);
+    buttonScore->Place(0.0f, 5.0f, 20.0f);
+    m_buttons.push_back(buttonScore);
+    DisableButton(SCORE_UI);
+
+    Button* buttonLevel = new Button(mesh, mat, []() {}, LEVEL_UI);
+    buttonLevel->Place(0.0f, 5.0f, 20.0f);
+    m_buttons.push_back(buttonLevel);
+    DisableButton(LEVEL_UI);
+
 }
 
 void Ui::DisableButton(int _id)

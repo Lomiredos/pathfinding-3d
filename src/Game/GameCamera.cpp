@@ -19,15 +19,12 @@ void GameCamera::gameUpdate(float _dt, const XMFLOAT3& _playerPos)
 
 void GameCamera::neutralAt(const XMFLOAT3& _pos)
 {
-    m_orbit.setAngle(0.0f);
-
     cpu_camera* cam = cpuEngine.GetCamera();
     cam->transform.pos.x = _pos.x;
     cam->transform.pos.y = _pos.y;
     cam->transform.pos.z = _pos.z;
 
-    cam->transform.LookAt(_pos.x, _pos.y, _pos.z);
-
+    cam->transform.SetYPR(0.f, 0.f, 0.f);
 }
 
 void GameCamera::place()
