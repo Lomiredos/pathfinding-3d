@@ -281,7 +281,7 @@ void App::restart()
 
 void App::handleUiInput()
 {
-    if (cpuInput.vi.IsKeyPressed('t'))
+    if (cpuInput.vi.IsKeyPressed('T'))
         enterPause();
 }
 
