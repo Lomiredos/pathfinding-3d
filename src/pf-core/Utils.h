@@ -75,19 +75,18 @@ namespace pf {
 
     }
 
-    template<typename T, typename costFn>
-    Node<T>* GetPathV3(Node<T>* _start, Node<T>* _end, costFn _cost) {
+    template<typename T, typename costFn, typename heuristic>
+    Node<T>* GetPathV3(Node<T>* _start, Node<T>* _end, costFn _cost, heuristic _dist)
+    {
 
         using QueueEntry = std::pair<float, Node<T>*>;
 
-        auto comp = [](const QueueEntry& _a, const QueueEntry& _b) {return _a.first > _b.first;};
-        auto heuristic = [_end](const Node<T>* _n) {
-            return (float)(std::abs(_n->data->col - _end->data->col) + std::abs(_n->data->row - _end->data->row));
-        };
+        auto comp = [](const QueueEntry& _a, const QueueEntry& _b)
+        { return _a.first > _b.first; };
 
         BinaryHeap<QueueEntry, decltype(comp)> bh(comp);
         _start->dist = 0.f;
-        bh.push({ heuristic(_start), _start });
+        bh.push({_dist(_start), _start});
 
         while (bh.empty() == false) {
             Node<T>* n = bh.top().second;
@@ -105,7 +104,7 @@ namespace pf {
                 if (newDist < neighbor->dist) {
                     neighbor->dist = newDist;
                     neighbor->from = n;
-                    bh.push({ newDist + heuristic(neighbor), neighbor });
+                    bh.push({newDist + _dist(neighbor), neighbor});
                 }
             }
 
@@ -113,6 +112,5 @@ namespace pf {
 
         _end->from = nullptr;
         return _end;
-
     }
 }

@@ -201,7 +201,13 @@ public:
             float delta = _b->data->height - _a->data->height;
             return 1.f + (delta > 0.f ? delta * m_tuning.climbCost : -delta * m_tuning.descentCost);
         };
-        Node<C>* result = pf::GetPathV3(start, end, cost);
+
+        auto heuristic = [end](const Node<C>* _n)
+        {
+            return (float)(std::abs(_n->data->col - end->data->col) + std::abs(_n->data->row - end->data->row));
+        };
+
+        Node<C>* result = pf::GetPathV3(start, end, cost, heuristic);
         bool found = start == end || result->from != nullptr;
 
         if (_debug)
