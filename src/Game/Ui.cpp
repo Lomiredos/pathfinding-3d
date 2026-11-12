@@ -10,7 +10,7 @@ void Ui::init(GameAssets* _assets)
             App::GetInstance().enterCollect();
         };
 
-    m_font.Create(16);
+    m_font.Create(64);
 
     TextureUtils::createTextureWithText(&m_playText, &m_font, "   Play   ");
     TextureUtils::createTextureWithText(&m_quitText, &m_font, "   Quit   ");
@@ -43,15 +43,20 @@ void Ui::init(GameAssets* _assets)
     buttonQuit->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonQuit);
 
-    Button* buttonScore = new Button(_assets->cube, m_quitMat, []() {}, SCORE_UI);
-    buttonScore->Place(0.0f, 5.0f, 20.0f);
+    m_scoreMat.pTexture = &m_scoreText;
+    m_levelMat.pTexture = &m_levelText;
+
+    Button* buttonScore = new Button(_assets->cube, m_scoreMat, []() {}, SCORE_UI);
+    buttonScore->m_entity->depth = CPU_DEPTH_WRITE;
     m_buttons.push_back(buttonScore);
     DisableButton(SCORE_UI);
 
-    Button* buttonLevel = new Button(_assets->cube, m_quitMat, []() {}, LEVEL_UI);
-    buttonLevel->Place(0.0f, 5.0f, 20.0f);
+    Button* buttonLevel = new Button(_assets->cube, m_levelMat, []() {}, LEVEL_UI);
+    buttonLevel->m_entity->depth = CPU_DEPTH_WRITE;
     m_buttons.push_back(buttonLevel);
     DisableButton(LEVEL_UI);
+
+    UpdateHud(0, 1);
 }
 
 void Ui::DisableButton(int _id)
@@ -84,22 +89,80 @@ void Ui::Update()
         if (button->m_isEnabled == false)
             continue;
 
-        if (button->GetId() == SCORE_UI)
-        {
-
-        }
-
-        if (button->GetId() == LEVEL_UI)
-        {
-
-        }
+        if (button->GetId() == SCORE_UI || button->GetId() == LEVEL_UI)
+            continue;
 
         button->Update(cursorPos.x, cursorPos.y);
 
-        if (click == false) continue;
+        if (click == false)
+            continue;
 
-        if (e == button->m_entity) {
+        if (e == button->m_entity)
+        {
             button->onClick();
         }
     }
+}
+
+void Ui::UpdateHud(int _score, int _level)
+{
+    char text[32];
+
+    if (_score != m_shownScore)
+    {
+        snprintf(text, sizeof(text), " Score : %-4d ", _score);
+        TextureUtils::createTextureWithText(&m_scoreText, &m_font, text);
+        TextureUtils::fillBackground(&m_scoreText, 40, 50, 110);
+        m_shownScore = _score;
+    }
+
+    if (_level != m_shownLevel)
+    {
+        snprintf(text, sizeof(text), " Niveau : %-3d ", _level);
+        TextureUtils::createTextureWithText(&m_levelText, &m_font, text);
+        TextureUtils::fillBackground(&m_levelText, 110, 40, 80);
+        m_shownLevel = _level;
+    }
+
+    placeOnScreen(m_buttons[SCORE_UI], 0);
+    placeOnScreen(m_buttons[LEVEL_UI], 1);
+}
+
+void Ui::placeOnScreen(Button* _button, int _row)
+{
+    cpu_camera* cam = cpuEngine.GetCamera();
+    cpu_transform& t = _button->m_entity->transform;
+
+    const float dist = 1.0f;
+    float viewH = 2.0f * dist * tanf(cam->fov * 0.5f);
+    float viewW = viewH * cam->aspectRatio;
+
+    float h = viewH * 0.05f;
+    float w = h * 8.0f;
+    float margin = viewH * 0.02f;
+
+    float right = -viewW * 0.5f + margin + w * 0.5f;
+    float up = viewH * 0.5f - margin - h * 0.5f - _row * (h + margin);
+
+    XMFLOAT3& p = cam->transform.pos;
+    XMFLOAT3& d = cam->transform.dir;
+    XMFLOAT3& r = cam->transform.right;
+    XMFLOAT3& u = cam->transform.up;
+
+    XMFLOAT2 cursor;
+    cpuEngine.GetCursor(cursor);
+    float cursorX = cursor.x / cpuDevice.GetWidth() * 2.0f - 1.0f;
+    float cursorY = 1.0f - cursor.y / cpuDevice.GetHeight() * 2.0f;
+    float buttonX = right / (viewW * 0.5f);
+    float buttonY = up / (viewH * 0.5f);
+
+    const float tilt = 0.12f;
+    t.SetRotation(cam->transform);
+    t.AddYPR(-(cursorX - buttonX) * tilt, (cursorY - buttonY) * tilt, 0.0f);
+    t.sca = {w, h, h * 0.1f};
+    t.SetPosition(p.x + d.x * dist + r.x * right + u.x * up,
+                  p.y + d.y * dist + r.y * right + u.y * up,
+                  p.z + d.z * dist + r.z * right + u.z * up);
+    t.ResetFlags();
+    cam->transform.ResetFlags();
 }

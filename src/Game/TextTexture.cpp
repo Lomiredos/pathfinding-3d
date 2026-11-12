@@ -73,6 +73,22 @@ bool createTextureWithText(cpu_texture* pTexture, cpu_font* pFont, cstr text, in
 	return true;
 }
 
+void fillBackground(cpu_texture* pTexture, byte r, byte g, byte b)
+{
+	if (pTexture == nullptr || pTexture->bgra == nullptr)
+		return;
+
+	for (int i = 0; i < pTexture->count; ++i)
+	{
+		byte* px = &pTexture->bgra[i * 4];
+		float a = px[3] / 255.f;
+		px[0] = (byte)(px[0] * a + b * (1.f - a));
+		px[1] = (byte)(px[1] * a + g * (1.f - a));
+		px[2] = (byte)(px[2] * a + r * (1.f - a));
+		px[3] = 255;
+	}
+}
+
 bool drawTextInRect(cpu_texture* pTexture, cpu_font* pFont, cstr text, int rectX, int rectY, int rectW, int rectH, int align, void* pTint)
 {
 	if (pTexture == nullptr || pTexture->bgra == nullptr || pFont == nullptr || text == nullptr || pFont->bgra.empty())

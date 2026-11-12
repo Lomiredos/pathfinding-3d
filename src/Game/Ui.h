@@ -24,6 +24,15 @@ private:
     cpu_material m_quitMat;
     cpu_material m_resumeMat;
 
+    cpu_texture m_scoreText;
+    cpu_texture m_levelText;
+    cpu_material m_scoreMat;
+    cpu_material m_levelMat;
+    int m_shownScore = -1;
+    int m_shownLevel = -1;
+
+    void placeOnScreen(Button* _button, int _row);
+
 public:
     Ui() {}
 
@@ -32,6 +41,7 @@ public:
     void DisableButton(int _id);
     void EnableButton(int _id);
     void Update();
+    void UpdateHud(int _score, int _level);
 
 };
 

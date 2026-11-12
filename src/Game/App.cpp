@@ -80,6 +80,7 @@ void App::OnUpdate()
     }
 
     m_light.dir = m_camera.forward();
+    m_ui.UpdateHud(m_score, m_levelNumber);
 }
 
 void App::OnExit()
@@ -225,8 +226,8 @@ void App::enterCollect()
     m_ui.DisableButton(RESUME_BUTTON);
     m_ui.DisableButton(QUIT_BUTTON);
 
-    //m_Ui.EnableButton(SCORE_UI);
-    //m_Ui.EnableButton(LEVEL_UI);
+    m_ui.EnableButton(SCORE_UI);
+    m_ui.EnableButton(LEVEL_UI);
 
     m_camera.setTarget(m_level.center());
     m_camera.place();
@@ -346,11 +347,6 @@ void App::spawnPlayerAt(int _index)
 
 void App::drawHud()
 {
-
-    std::string score = "Score : " + CPU_STR(m_score);
-    std::string level = "Niveau : " + CPU_STR(m_levelNumber);
-    cpuDevice.DrawText(&m_font, score.c_str(), 10, 10);
-    cpuDevice.DrawText(&m_font, level.c_str(), 10, 30);
     if (m_state == GameState::Lost)
         cpuDevice.DrawText(&m_font, "Perdu !", 10, 50);
 }
