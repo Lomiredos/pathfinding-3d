@@ -15,6 +15,7 @@ public:
     bool m_isEnabled = true;
 
     XMFLOAT2 GetPosition(float _x = 0.5f, float _y = 0.5f);
+    int GetId() { return m_id; }
 
     void Update(float _x, float _y);
     void Place(float _x, float _y, float _z);

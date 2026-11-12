@@ -117,6 +117,8 @@ void App::updateCollect(float _dt)
     movePlayer(_dt);
     collectTreat();
 
+    m_Ui.Update();
+
     cpu_input& input = cpuInput.GetInstance();
     cpu_camera* cam = cpuEngine.GetCamera();
     if (input.vi.IsKeyPressed('P'))

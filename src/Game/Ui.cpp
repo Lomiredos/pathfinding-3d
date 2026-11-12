@@ -7,11 +7,20 @@ Ui::Ui()
     mesh->CreateCube();
     cpu_material* mat = new cpu_material();
 
+    cpu_mesh* meshRed = new cpu_mesh();
+    meshRed->CreateCube();
+    cpu_material* matRed = new cpu_material();
+
+    cpu_mesh* meshGreen = new cpu_mesh();
+    meshGreen->CreateCube();
+    cpu_material* matGreen = new cpu_material();
+
     std::function<void()> callbackPlay = []()
         {
             App::GetInstance().enterCollect();
         };
-    Button* buttonPlay = new Button(mesh, mat, callbackPlay,PLAY_BUTTON);
+    Button* buttonPlay = new Button(meshGreen, matGreen, callbackPlay,PLAY_BUTTON);
+    buttonPlay->m_entity->pMaterial->color = CPU_GREEN;
     buttonPlay->Place(0.0f, 10.0f, 20.0f);
     m_buttons.push_back(buttonPlay);
 
@@ -28,7 +37,8 @@ Ui::Ui()
         {
             cpuEngine.Quit();
         };
-    Button* buttonQuit = new Button(mesh, mat, callbackQuit, QUIT_BUTTON);
+    Button* buttonQuit = new Button(meshRed, matRed, callbackQuit, QUIT_BUTTON);
+    buttonQuit->m_entity->pMaterial->color = CPU_RED;
     buttonQuit->Place(0.0f, 5.0f, 20.0f);
     m_buttons.push_back(buttonQuit);
 
@@ -73,6 +83,16 @@ void Ui::Update()
     {
         if (button->m_isEnabled == false)
             continue;
+
+        if (button->GetId() == SCORE_UI)
+        {
+
+        }
+
+        if (button->GetId() == LEVEL_UI)
+        {
+
+        }
 
         button->Update(cursorPos.x, cursorPos.y);
 
