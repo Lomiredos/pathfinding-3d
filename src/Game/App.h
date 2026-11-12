@@ -38,17 +38,19 @@ public:
 
     static void MyPixelShader(cpu_ps_io& io);
 
+    void enterStart();
+    void enterCollect();
+    void enterEscape();
+    void enterLost();
+    void enterTransition();
+    void restart();
+
 private:
     void updateStart(float _dt);
     void updateCollect(float _dt);
     void updateEscape(float _dt);
     void updateLost(float _dt);
     void updateTransition(float _dt);
-
-    void enterEscape();
-    void enterLost();
-    void enterTransition();
-    void restart();
 
     void handleUiInput();
     void handlePlayerInput();

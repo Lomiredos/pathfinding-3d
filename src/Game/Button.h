@@ -6,16 +6,18 @@
 class Button
 {
 private:
-    cpu_entity* m_entity;
 
     std::function<void()> m_callBack;
 
 public:
     Button(cpu_mesh* _mesh, cpu_material* _mat, std::function<void()> _func);
+    cpu_entity* m_entity;
+
+    XMFLOAT2 GetPosition(float _x = 0.5f, float _y = 0.5f);
 
     void Update(float _x, float _y);
     void Place(float _x, float _y, float _z);
-    void onClick(float _x, float _y);
+    void onClick();
 
 };
 

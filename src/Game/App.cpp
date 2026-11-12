@@ -38,8 +38,7 @@ void App::OnStart()
     m_enemies.spawn(m_level);
     m_transition.init(m_player, &m_level, &m_camera, &m_treats, &m_enemies);
 
-    m_camera.setTarget(m_level.center());
-    m_camera.place();
+    enterStart();
 }
 
 void App::OnUpdate()
@@ -98,6 +97,7 @@ void App::MyPixelShader(cpu_ps_io& io)
 void App::updateStart(float _dt)
 {
     m_Ui.Update();
+
 }
 
 void App::updateCollect(float _dt)
@@ -107,7 +107,6 @@ void App::updateCollect(float _dt)
     m_camera.gameUpdate(_dt, m_player->GetPosition());
     movePlayer(_dt);
     collectTreat();
-
 
     cpu_input& input = cpuInput.GetInstance();
     cpu_camera* cam = cpuEngine.GetCamera();
@@ -163,6 +162,24 @@ void App::updateTransition(float _dt)
 
     m_levelNumber++;
     m_state = GameState::Collect;
+}
+
+void App::enterStart()
+{
+    float dt = cpuTime.delta;
+
+    m_state = GameState::Start;
+    XMFLOAT3 cam{0.0f, 0.0f, 0.0f};
+    m_camera.setTarget(cam);
+    m_camera.place();
+    //m_camera.gameUpdate(dt, cam);
+}
+
+void App::enterCollect()
+{
+    m_state = GameState::Collect;
+    m_camera.setTarget(m_level.center());
+    m_camera.place();
 }
 
 void App::enterEscape()
