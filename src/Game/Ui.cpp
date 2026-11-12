@@ -48,11 +48,13 @@ void Ui::init(GameAssets* _assets)
 
     Button* buttonScore = new Button(_assets->cube, m_scoreMat, []() {}, SCORE_UI);
     buttonScore->m_entity->depth = CPU_DEPTH_WRITE;
+    buttonScore->m_hasBack = false;
     m_buttons.push_back(buttonScore);
     DisableButton(SCORE_UI);
 
     Button* buttonLevel = new Button(_assets->cube, m_levelMat, []() {}, LEVEL_UI);
     buttonLevel->m_entity->depth = CPU_DEPTH_WRITE;
+    buttonLevel->m_hasBack = false;
     m_buttons.push_back(buttonLevel);
     DisableButton(LEVEL_UI);
 
@@ -102,16 +104,12 @@ void Ui::HideGameOver()
 
 void Ui::DisableButton(int _id)
 {
-    m_buttons[_id]->m_isEnabled = false;
-    m_buttons[_id]->m_entity->visible = false;
-    m_buttons[_id]->m_entity->active = false;
+    m_buttons[_id]->SetEnabled(false);
 }
 
 void Ui::EnableButton(int _id)
 {
-    m_buttons[_id]->m_isEnabled = true;
-    m_buttons[_id]->m_entity->visible = true;
-    m_buttons[_id]->m_entity->active = true;
+    m_buttons[_id]->SetEnabled(true);
 }
 
 void Ui::Update()
@@ -140,7 +138,7 @@ void Ui::Update()
         if (click == false)
             continue;
 
-        if (e == button->m_entity)
+        if (button->Owns(e))
         {
             button->onClick();
         }
@@ -207,5 +205,6 @@ void Ui::placeOnScreen(Button* _button, int _row)
                   p.y + d.y * dist + r.y * right + u.y * up,
                   p.z + d.z * dist + r.z * right + u.z * up);
     t.ResetFlags();
+    _button->SyncBack();
     cam->transform.ResetFlags();
 }
